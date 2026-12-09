@@ -319,6 +319,14 @@
     }
 
     // --- FEATHER-LIGHT PARTICLE SAMPLER (50-60 PARTICLES PER CARD) ---
+    // wind for the current snap: mostly up and to the right, varying per snap
+    let wind = { x: 0.92, y: -0.38 };
+    function rerollWind() {
+        const a = (-0.42 + (Math.random() - 0.5) * 0.7);
+        wind = { x: Math.cos(a), y: Math.sin(a) };
+    }
+    let lastFrameT = 0;
+
     function sampleElementParticles(element, mode = 'disintegrate') {
         const rect = element.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return [];
@@ -368,8 +376,11 @@
                     done: false
                 });
             } else {
-                // Wave sweep: diagonal delay
-                const delay = (relX / width * 0.6 + (1 - relY / height) * 0.4) * 280;
+                // Wave sweep along the wind: upwind side crumbles first, the front follows
+                const along = (relX * wind.x + relY * wind.y) / (Math.abs(width * wind.x) + Math.abs(height * wind.y) || 1);
+                const delay = (0.5 - along) * 340 + Math.random() * 60;
+                const sz = 0.9 + Math.pow(Math.random(), 2.2) * 3.4;   // many fine grains, a few flakes
+                const speed = (110 + Math.random() * 190) / Math.sqrt(sz);   // heavy flakes lag behind
 
                 particles.push({
                     mode: 'disintegrate',
@@ -379,12 +390,13 @@
                     y: screenY,
                     isEmber,
                     colorPrefix,
-                    size: isEmber ? 2.6 : 1.9,
-                    vx: 1.8 + Math.random() * 2.2,
-                    vy: -(1.0 + Math.random() * 1.8),
+                    size: isEmber ? 1.6 + sz * 0.5 : sz,
+                    vx: wind.x * speed + (Math.random() - 0.5) * 50,
+                    vy: wind.y * speed + (Math.random() - 0.5) * 50,
+                    ph: Math.random() * 6.28,
                     delayMs: delay,
                     startTime: 0,
-                    lifespan: 850 + Math.random() * 350,
+                    lifespan: 850 + Math.random() * 450,
                     isReversing: false,
                     reverseStart: 0,
                     done: false
@@ -411,6 +423,9 @@
         }
 
         thanosCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        const dt = Math.min(0.05, lastFrameT ? (now - lastFrameT) / 1000 : 0.016);
+        lastFrameT = now;
+        const drag = Math.exp(-0.95 * dt);
 
         let activeCount = 0;
         const total = activeParticles.length;
@@ -453,14 +468,19 @@
 
             } else {
                 if (p.isReversing) {
-                    const revElapsed = now - p.reverseStart;
-                    const t = Math.min(1.0, revElapsed / 480);
-                    const ease = 1 - (1 - t) * (1 - t);
+                    // reverse vortex: grains spiral in from where they drifted and settle on their origin
+                    const revElapsed = now - p.reverseStart - p.revDelay;
+                    if (revElapsed < 0) { activeCount++; continue; }
+                    const t = Math.min(1.0, revElapsed / p.revDur);
+                    const ease = 1 - Math.pow(1 - t, 3);
+                    const rem = 1 - ease;
+                    const th = rem * rem * p.swirl;
+                    const c = Math.cos(th), sn = Math.sin(th);
+                    const vx = p.snapX - p.origX, vy = p.snapY - p.origY;
+                    p.x = p.origX + (vx * c - vy * sn) * rem;
+                    p.y = p.origY + (vx * sn + vy * c) * rem;
 
-                    p.x = p.snapX + (p.origX - p.snapX) * ease;
-                    p.y = p.snapY + (p.origY - p.snapY) * ease;
-
-                    const alpha = Math.min(1.0, 0.4 + ease * 0.6);
+                    const alpha = Math.min(1.0, 0.25 + ease * 0.75) * (t > 0.85 ? (1 - t) / 0.15 : 1);
                     thanosCtx.fillStyle = `rgba(16, 185, 129, ${alpha})`;
                     thanosCtx.fillRect(p.x, p.y, p.size, p.size);
 
@@ -478,19 +498,21 @@
                         continue;
                     }
 
-                    p.x += p.vx;
-                    p.y += p.vy;
-                    p.vx *= 0.985;
-                    p.vy *= 0.985;
+                    // wind-driven drift: drag, a little turbulence, slight gravity
+                    p.vx = p.vx * drag + Math.sin(now * 0.004 + p.ph) * 38 * dt;
+                    p.vy = p.vy * drag + (95 + Math.cos(now * 0.003 + p.ph) * 40) * dt;
+                    p.x += p.vx * dt;
+                    p.y += p.vy * dt;
 
-                    const alpha = (1 - progress);
+                    const alpha = (1 - progress * progress);
+                    const sz = p.size * (1 - progress * 0.45);
 
                     if (p.isEmber) {
                         thanosCtx.fillStyle = `rgba(245, 158, 11, ${alpha})`;
                     } else {
                         thanosCtx.fillStyle = `${p.colorPrefix}${alpha * 0.9})`;
                     }
-                    thanosCtx.fillRect(p.x, p.y, p.size, p.size);
+                    thanosCtx.fillRect(p.x, p.y, sz, sz);
 
                     activeCount++;
                 }
@@ -501,6 +523,7 @@
             requestAnimationFrame(renderLoop);
         } else {
             isLoopRunning = false;
+            lastFrameT = 0;
             activeParticles = [];
             thanosCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
         }
@@ -566,7 +589,7 @@
             element.style.filter = 'url(#thanos-dust)';
             dustStart(element);
             element.style.transition = 'transform 0.7s cubic-bezier(0.7,0,0.84,0), opacity 0.7s cubic-bezier(0.7,0,0.84,0)';
-            element.style.transform = 'translate3d(24px, -12px, 0)';
+            element.style.transform = 'translate3d(' + (wind.x * 34).toFixed(1) + 'px,' + (wind.y * 34).toFixed(1) + 'px,0)';
         } else {
             element.style.transition = 'transform 0.38s ease, opacity 0.38s ease';
             element.style.transform = 'translate3d(4px, -3px, 0) scale(0.98)';
@@ -602,6 +625,10 @@
                 p.reverseStart = now;
                 p.snapX = p.x;
                 p.snapY = p.y;
+                const dx = p.x - p.origX, dy = p.y - p.origY;
+                p.revDelay = Math.min(260, Math.hypot(dx, dy) * 0.35) * Math.random();
+                p.revDur = 560 + Math.random() * 260;
+                p.swirl = (Math.random() < 0.5 ? -1 : 1) * (2.2 + Math.random() * 1.6);
                 p.done = false;
             });
             activeParticles.push(...particles);
@@ -655,6 +682,7 @@
         
         ThanosAudio.snap();
         createCosmicShockwave();
+        if (window.Brain && window.Brain.snapHalf) window.Brain.snapHalf();
 
         const allCards = Array.from(document.querySelectorAll('.glass-card:not(.profile-card)'))
             .filter(card => !card._isDisintegrated && !card._isDisintegrating);
@@ -667,6 +695,10 @@
         const shuffled = [...allCards].sort(() => Math.random() - 0.5);
         const countToSnap = Math.max(1, Math.floor(shuffled.length * 0.5));
         const toSnap = shuffled.slice(0, countToSnap);
+        rerollWind();
+        // dissolve in the direction of the wind: cards on the downwind side go first
+        const proj = (c) => { const r = c.getBoundingClientRect(); return (r.left + r.width / 2) * wind.x + (r.top + r.height / 2) * wind.y; };
+        toSnap.sort((a, b) => proj(b) - proj(a));
 
         snappedElements = toSnap;
         isUniverseSnapped = true;
@@ -681,7 +713,7 @@
         toSnap.forEach((card, index) => {
             setTimeout(() => {
                 disintegrateElement(card, { silent: index > 0 });
-            }, index * 45);
+            }, Math.min(index * 55, 900));
         });
 
         const isFa = document.documentElement.lang === 'fa';
@@ -700,6 +732,7 @@
 
         ThanosAudio.timeStone();
         createTimeStoneWave();
+        if (window.Brain && window.Brain.restoreHalf) window.Brain.restoreHalf();
 
         if (snappedElements.length === 0) {
             snappedElements = Array.from(document.querySelectorAll('.glass-card.thanos-vanished'));
@@ -708,7 +741,7 @@
         snappedElements.forEach((card, index) => {
             setTimeout(() => {
                 restoreElement(card, { silent: index > 0 });
-            }, index * 35);
+            }, Math.min(index * 45, 700));
         });
 
         snappedElements = [];

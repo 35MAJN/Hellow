@@ -16,6 +16,8 @@
     const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
     const clamp01 = (v) => clamp(v, 0, 1);
     const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    // smootherstep: gentle start and long, soft settle
+    const easeSettle = (x) => x * x * x * (x * (x * 6 - 15) + 10);
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const brain = () => window.Brain || null;
 
@@ -54,12 +56,12 @@
 
         const b = brain();
         if (b && b.snap) b.snap();
-        await sleep(380);
+        await sleep(300);
 
         if (document.startViewTransition) {
             const vt = document.startViewTransition(() => apply(next));
             if (b && b.reassemble) vt.updateCallbackDone.then(() => b.reassemble()).catch(() => {});
-            if (next === 'cinema') vt.ready.then(() => sleep(500)).then(runEegIntro).catch(() => {});
+            if (next === 'cinema') vt.ready.then(() => sleep(420)).then(runEegIntro).catch(() => {});
             try { await vt.finished; } catch (e) { /* ignore */ }
         } else {
             const body = document.body;
@@ -205,11 +207,14 @@
             c: i % 6,
             sx: Math.random() * W,
             tx: tg[0], ty: tg[1],
-            d: (tg[0] / W) * 0.5 + Math.random() * 0.06,
+            d: (tg[0] / W) * 0.46 + Math.random() * 0.14,
+            dur: 0.8 + Math.random() * 0.35,
             bin: Math.min(BINS - 1, Math.floor(tg[0] / W * BINS))
         }));
 
         root.classList.add('eeg-intro');
+        // safety net: never leave the name hidden if frames stall (background tab, slow GPU)
+        setTimeout(() => { if (token === eegToken) root.classList.remove('eeg-intro'); }, 3600);
         const t0 = performance.now();
         let textBack = false;
 
@@ -227,26 +232,37 @@
             const t = (now - t0) / 1000;
             ctx.clearRect(0, 0, W, H);
             const size = t < 0.8 ? 1.5 : 1.7;
+            const glow = clamp01((t - 1.5) / 0.6) * (1 - clamp01((t - 2.4) / 0.6));
+            if (glow > 0.01) ctx.globalCompositeOperation = isDark() ? 'lighter' : 'source-over';
             for (let b = 0; b < BINS; b++) {
                 ctx.fillStyle = colors[b];
-                ctx.globalAlpha = t < 2.0 ? 0.9 : 0.9;
+                ctx.globalAlpha = 0.9;
                 for (let i = 0; i < parts.length; i++) {
                     const p = parts[i];
                     if (p.bin !== b) continue;
                     const ty0 = traceY(p.c, p.sx, t, H);
                     let x = p.sx, y = ty0;
                     if (t > 0.8) {
-                        const k = easeInOutCubic(clamp01((t - 0.8 - p.d) / 0.7));
+                        const k = easeSettle(clamp01((t - 0.8 - p.d) / p.dur));
                         x = p.sx + (p.tx - p.sx) * k;
                         y = ty0 + (p.ty - ty0) * k;
                     }
                     ctx.fillRect(x, y, size, size);
                 }
+                // faint afterglow once the name has formed
+                if (glow > 0.01) {
+                    ctx.globalAlpha = 0.12 * glow;
+                    for (let i = 0; i < parts.length; i++) {
+                        const p = parts[i];
+                        if (p.bin === b) ctx.fillRect(p.tx - 1.2, p.ty - 1.2, 4, 4);
+                    }
+                }
             }
             ctx.globalAlpha = 1;
-            if (t >= 2.0 && !textBack) { textBack = true; root.classList.remove('eeg-intro'); }
-            if (t >= 2.0) cv.style.opacity = String(clamp01(1 - (t - 2.0) / 0.4));
-            if (t < 2.4) requestAnimationFrame(frame);
+            ctx.globalCompositeOperation = 'source-over';
+            if (t >= 2.25 && !textBack) { textBack = true; root.classList.remove('eeg-intro'); }
+            if (t >= 2.25) cv.style.opacity = String(clamp01(1 - easeSettle((t - 2.25) / 0.75)));
+            if (t < 3.0) requestAnimationFrame(frame);
             else { window.removeEventListener('resize', onResize); finish(); }
         };
         requestAnimationFrame(frame);
@@ -278,10 +294,27 @@
                 if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
             });
         }, { rootMargin: '0px 0px -8% 0px' });
+        // stagger per grid row (then per column), so a card grid sweeps in reading order
+        const groups = new Map();
         els.forEach((el) => {
-            const sibs = el.parentElement ? Array.prototype.filter.call(el.parentElement.children, (c) => c.classList.contains('reveal')) : [el];
-            const idx = Math.max(0, sibs.indexOf(el));
-            el.style.setProperty('--reveal-delay', Math.min(idx * 60, 240) + 'ms');
+            const k = el.parentElement;
+            if (!groups.has(k)) groups.set(k, []);
+            groups.get(k).push(el);
+        });
+        groups.forEach((list) => {
+            const rows = [];
+            list.forEach((el) => {
+                const top = Math.round(el.getBoundingClientRect().top + window.scrollY);
+                let row = rows.find((r) => Math.abs(r.top - top) < 24);
+                if (!row) { row = { top, items: [] }; rows.push(row); }
+                row.items.push(el);
+            });
+            rows.sort((a, b) => a.top - b.top);
+            rows.forEach((row, ri) => row.items.forEach((el, ci) => {
+                el.style.setProperty('--reveal-delay', Math.min(ri * 70 + ci * 55, 330) + 'ms');
+            }));
+        });
+        els.forEach((el) => {
             const r = el.getBoundingClientRect();
             if (r.top < vh && r.bottom > 0) el.classList.add('is-in');
             else io.observe(el);
@@ -304,17 +337,22 @@
                 const final = node.nodeValue;
                 const n = final.length;
                 const start = performance.now();
-                const dur = 700;
+                const dur = Math.min(950, 480 + n * 16);
+                let last = 0, cache = '';
                 const tick = (now) => {
-                    const k = clamp01((now - start) / dur);
+                    const k = easeSettle(clamp01((now - start) / dur));
                     if (k >= 1) { node.nodeValue = final; return; }
-                    let s = '';
-                    for (let i = 0; i < n; i++) {
-                        const ch = final[i];
-                        if (ch === ' ' || ch === '\n' || k > (i / n) * 0.7 + 0.3) s += ch;
-                        else s += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+                    if (now - last > 42) {   // reshuffle at ~24 Hz so glyphs read as decoding, not noise
+                        last = now;
+                        let s = '';
+                        for (let i = 0; i < n; i++) {
+                            const ch = final[i];
+                            if (ch === ' ' || ch === '\n' || k > (i / n) * 0.8 + 0.2) s += ch;
+                            else s += GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+                        }
+                        cache = s;
+                        node.nodeValue = s;
                     }
-                    node.nodeValue = s;
                     requestAnimationFrame(tick);
                 };
                 requestAnimationFrame(tick);
@@ -326,9 +364,38 @@
     /* ================================== 5 + 6. MAGNETIC BUTTONS / POINTER LIGHT */
     const MAG_SEL = '.magnetic, .hero-btn, .btn-siglab, .style-switch';
     let magEl = null, lastMove = null, moveRaf = 0;
+    // spring state per magnetic element (slightly underdamped for a soft settle)
+    const magState = new Map();
+    let magRaf = 0, magLast = 0;
 
+    function magFor(el) {
+        let st = magState.get(el);
+        if (!st) { st = { x: 0, y: 0, vx: 0, vy: 0, tx: 0, ty: 0 }; magState.set(el, st); el.style.transition = 'none'; }
+        return st;
+    }
+    function magTick(now) {
+        magRaf = 0;
+        const dt = Math.min(0.033, magLast ? (now - magLast) / 1000 : 0.016);
+        magLast = now;
+        const K = 190, C = 15;
+        magState.forEach((st, el) => {
+            st.vx += ((st.tx - st.x) * K - st.vx * C) * dt;
+            st.vy += ((st.ty - st.y) * K - st.vy * C) * dt;
+            st.x += st.vx * dt; st.y += st.vy * dt;
+            const rest = st.tx === 0 && st.ty === 0 && Math.abs(st.x) < 0.05 && Math.abs(st.y) < 0.05 && Math.abs(st.vx) < 0.3 && Math.abs(st.vy) < 0.3;
+            if (rest) { el.style.transform = ''; el.style.transition = ''; magState.delete(el); }
+            else el.style.transform = 'translate3d(' + st.x.toFixed(2) + 'px,' + st.y.toFixed(2) + 'px,0)';
+        });
+        if (magState.size) magRaf = requestAnimationFrame(magTick);
+        else magLast = 0;
+    }
+    function magKick() { if (!magRaf) magRaf = requestAnimationFrame(magTick); }
     function resetMag() {
-        if (magEl) { magEl.style.transform = ''; magEl = null; }
+        if (magEl) { const st = magState.get(magEl); if (st) { st.tx = 0; st.ty = 0; magKick(); } magEl = null; }
+    }
+    function flushMag() {
+        magState.forEach((st, el) => { el.style.transform = ''; el.style.transition = ''; });
+        magState.clear(); magEl = null;
     }
     function processMove() {
         moveRaf = 0;
@@ -341,9 +408,11 @@
         if (mag) {
             magEl = mag;
             const r = mag.getBoundingClientRect();
-            const dx = clamp((e.clientX - (r.left + r.width / 2)) * 0.25, -8, 8);
-            const dy = clamp((e.clientY - (r.top + r.height / 2)) * 0.25, -8, 8);
-            mag.style.transform = 'translate3d(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px,0)';
+            const st = magFor(mag);
+            // r includes the current offset, so measure from the un-offset centre
+            st.tx = clamp((e.clientX - (r.left - st.x + r.width / 2)) * 0.25, -9, 9);
+            st.ty = clamp((e.clientY - (r.top - st.y + r.height / 2)) * 0.25, -9, 9);
+            magKick();
         }
         const card = target.closest('.glass-card');
         if (card) {
@@ -359,219 +428,98 @@
         if (!moveRaf) moveRaf = requestAnimationFrame(processMove);
     }, { passive: true });
     document.addEventListener('pointerleave', resetMag, true);
-    document.addEventListener('stylechange', resetMag);
+    document.addEventListener('stylechange', flushMag);
 
-    /* ============================================================ 7. DVSI GLYPH */
-    function initDvsi() {
-        const cv = document.getElementById('dvsi-canvas');
-        if (!cv) return;
-        const ctx = cv.getContext('2d');
-        const parent = cv.parentElement;
-        cv.style.width = '100%'; cv.style.height = '100%'; cv.style.display = 'block';
-        let W = 0, H = 0, dpr = 1;
-        let dots = null, bw = 1, bh = 1, minA = 0, minV = 0, centers = [];
-        let visible = false, raf = 0, pulsed = false, startT = performance.now();
-
-        function size() {
-            let w = parent.clientWidth, h = parent.clientHeight;
-            if (!w) w = 480;
-            if (h < 40) { h = Math.round(w * 0.4); parent.style.minHeight = h + 'px'; }
-            W = w; H = h;
-            dpr = Math.min(window.devicePixelRatio || 1, 2);
-            cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-            if (!raf) draw(performance.now());
+    /* ====================================== 5b. CURSOR GLOW (cinema, fine pointer) */
+    let glowEl = null, glowRaf = 0, gx = 0, gy = 0, gtx = 0, gty = 0, glowOn = false, glowShown = false;
+    function glowAllowed() { return isCinema() && fineMQ.matches && !reduced(); }
+    function glowTick() {
+        glowRaf = 0;
+        if (!glowEl) return;
+        gx += (gtx - gx) * 0.14; gy += (gty - gy) * 0.14;
+        glowEl.style.transform = 'translate3d(' + gx.toFixed(1) + 'px,' + gy.toFixed(1) + 'px,0) translate(-50%,-50%)';
+        if (Math.abs(gtx - gx) + Math.abs(gty - gy) > 0.3) glowRaf = requestAnimationFrame(glowTick);
+    }
+    function glowShow(on) {
+        if (!glowEl || on === glowShown) return;
+        glowShown = on;
+        glowEl.style.opacity = on ? '1' : '0';
+    }
+    document.addEventListener('pointermove', (e) => {
+        if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+        if (!glowAllowed()) { glowShow(false); return; }
+        if (!glowEl) {
+            glowEl = document.createElement('div');
+            glowEl.className = 'cursor-glow';
+            glowEl.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(glowEl);
+            gx = e.clientX; gy = e.clientY;
         }
+        gtx = e.clientX; gty = e.clientY;
+        glowShow(true);
+        if (!glowRaf) glowRaf = requestAnimationFrame(glowTick);
+    }, { passive: true });
+    document.documentElement.addEventListener('pointerleave', () => glowShow(false));
+    document.addEventListener('stylechange', () => { if (!glowAllowed()) glowShow(false); });
 
-        fetch('/graymatter_coords.json').then((r) => r.json()).then((raw) => {
-            const step = Math.max(1, Math.floor(raw.length / 900));
-            const pts = [];
-            for (let i = 0; i < raw.length; i += step) pts.push([raw[i][1], raw[i][2]]);
-            let a0 = Infinity, a1 = -Infinity, v0 = Infinity, v1 = -Infinity;
-            pts.forEach((p) => { a0 = Math.min(a0, p[0]); a1 = Math.max(a1, p[0]); v0 = Math.min(v0, p[1]); v1 = Math.max(v1, p[1]); });
-            minA = a0; minV = v0; bw = a1 - a0 || 1; bh = v1 - v0 || 1;
-            dots = pts.map((p) => ({ a: (p[0] - a0) / bw, v: (p[1] - v0) / bh }));
-            const spots = [[0.78, 0.42], [0.5, 0.82], [0.22, 0.52], [0.58, 0.32], [0.4, 0.4]];
-            centers = spots.map((s) => {
-                let best = 0, bd = Infinity;
-                dots.forEach((d, i) => { const dd = (d.a - s[0]) * (d.a - s[0]) + (d.v - s[1]) * (d.v - s[1]); if (dd < bd) { bd = dd; best = i; } });
-                return best;
-            });
-            if (!raf) draw(performance.now());
-        }).catch(() => {});
+    /* ====================================== 5c. SECTION HEADER PARALLAX (cinema) */
+    function initParallax() {
+        const heads = Array.prototype.slice.call(document.querySelectorAll('.section-header'));
+        if (!heads.length || !('IntersectionObserver' in window)) return;
+        const st = new Map();
+        heads.forEach((h) => st.set(h, { cur: 0, vis: false }));
+        let raf = 0;
+        const io = new IntersectionObserver((entries) => {
+            entries.forEach((en) => { st.get(en.target).vis = en.isIntersecting; });
+            kick();
+        }, { rootMargin: '20% 0px 20% 0px' });
+        heads.forEach((h) => io.observe(h));
 
-        function palette() {
-            const cin = isCinema(), dark = isDark();
-            if (cin) return { dot: dark ? '#38bdf8' : '#0369a1', a1: dark ? '#22d3ee' : '#0891b2', a2: dark ? '#fbbf24' : '#d97706', add: dark, line: dark ? '#38bdf8' : '#0284c7', base: dark ? 0.5 : 0.55 };
-            return { dot: dark ? '#cbd5e1' : '#1e293b', a1: dark ? '#2dd4bf' : '#0f766e', a2: dark ? '#fb923c' : '#c2410c', add: false, line: dark ? '#94a3b8' : '#475569', base: dark ? 0.5 : 0.55 };
-        }
-
-        function draw(now) {
-            if (!W) return;
-            const t = reduced() ? 2.4 : (now - startT) / 1000;
-            const pal = palette();
-            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-            ctx.clearRect(0, 0, W, H);
-            ctx.globalCompositeOperation = pal.add ? 'lighter' : 'source-over';
-            const labels = W >= 360;
-            const Hp = H - (labels ? 20 : 6);
-            const zl = [W * 0.02, W * 0.30], zm = [W * 0.34, W * 0.56], zr = [W * 0.60, W * 0.98];
-
-            // ---------- LEFT: isometric 7x7x7 lattice
-            const zw = zl[1] - zl[0];
-            const c = Math.min(zw * 0.92 / 10.4, Hp * 0.9 / 12);
-            const ox = (zl[0] + zl[1]) / 2, oy = Hp / 2 + c * 0.2;
-            const P = (i, j, k) => [ox + (i - j) * c * 0.866 * 1 - 0, oy + (i + j - 6) * c * 0.5 - (k - 3) * c];
-            ctx.lineWidth = 0.8; ctx.strokeStyle = pal.line; ctx.globalAlpha = 0.28;
-            [[[0, 0, 6], [6, 0, 6], [6, 6, 6], [0, 6, 6]], [[6, 0, 0], [6, 6, 0], [6, 6, 6], [6, 0, 6]], [[0, 6, 0], [6, 6, 0], [6, 6, 6], [0, 6, 6]]].forEach((f) => {
-                ctx.beginPath();
-                f.forEach((q, n) => { const p = P(q[0], q[1], q[2]); if (n) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); });
-                ctx.closePath(); ctx.stroke();
-            });
-            const hot = [];
-            ctx.fillStyle = pal.dot; ctx.globalAlpha = 0.34;
-            ctx.beginPath();
-            const rr = Math.max(0.9, c * 0.11);
-            for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) for (let k = 0; k < 7; k++) {
-                if (i !== 6 && j !== 6 && k !== 6) continue;
-                const p = P(i, j, k);
-                const v = 0.5 + 0.5 * Math.sin(t * 2.2 - (i * 0.9 + j * 0.7 + (6 - k) * 0.6));
-                const h = v * v * v;
-                if (h > 0.45) hot.push(p[0], p[1], h);
-                ctx.moveTo(p[0] + rr, p[1]); ctx.arc(p[0], p[1], rr, 0, 6.2832);
-            }
-            ctx.fill();
-            ctx.fillStyle = pal.a1;
-            for (let n = 0; n < hot.length; n += 3) {
-                ctx.globalAlpha = 0.35 + 0.65 * hot[n + 2];
-                ctx.beginPath(); ctx.arc(hot[n], hot[n + 1], rr * (1.1 + hot[n + 2] * 0.7), 0, 6.2832); ctx.fill();
-            }
-
-            // ---------- MIDDLE: encoder-decoder hourglass
-            const mx0 = zm[0], mx1 = zm[1], yc = Hp / 2, hmax = Hp * 0.40, neck = hmax * 0.09;
-            const hh = (u) => neck + (hmax - neck) * Math.pow(Math.abs(2 * u - 1), 1.6);
-            ctx.globalAlpha = 0.55; ctx.strokeStyle = pal.dot; ctx.lineWidth = 1;
-            ctx.beginPath();
-            for (let n = 0; n <= 28; n++) { const u = n / 28; const x = mx0 + u * (mx1 - mx0); const y = yc - hh(u); if (n) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
-            ctx.stroke();
-            ctx.beginPath();
-            for (let n = 0; n <= 28; n++) { const u = n / 28; const x = mx0 + u * (mx1 - mx0); const y = yc + hh(u); if (n) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
-            ctx.stroke();
-            ctx.globalAlpha = 0.3;
-            ctx.beginPath(); ctx.moveTo(mx0, yc - hmax); ctx.lineTo(mx0, yc + hmax); ctx.moveTo(mx1, yc - hmax); ctx.lineTo(mx1, yc + hmax); ctx.stroke();
-            ctx.beginPath(); ctx.moveTo(zl[1] + 2, yc); ctx.lineTo(mx0 - 2, yc); ctx.moveTo(mx1 + 2, yc); ctx.lineTo(zr[0] - 2, yc); ctx.stroke();
-            for (let n = 0; n < 30; n++) {
-                const u = ((n / 30) + t * 0.16 + (n % 3) * 0.013) % 1;
-                const f = Math.sin(n * 12.9898) * 0.93;
-                const x = mx0 + u * (mx1 - mx0), y = yc + f * hh(u);
-                ctx.fillStyle = u < 0.5 ? pal.a1 : pal.a2;
-                ctx.globalAlpha = 0.25 + 0.7 * Math.sin(Math.PI * u);
-                ctx.beginPath(); ctx.arc(x, y, 1.5, 0, 6.2832); ctx.fill();
-            }
-            ctx.fillStyle = pal.a2; ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 3);
-            ctx.beginPath(); ctx.arc((mx0 + mx1) / 2, yc, 2.2, 0, 6.2832); ctx.fill();
-
-            // ---------- RIGHT: sagittal dot brain + candidate centers
-            let sc = 1, bx = zr[0], by = 0;
-            if (dots) {
-                const zwR = zr[1] - zr[0];
-                sc = Math.min(zwR / bw, Hp * 0.92 / bh);
-                bx = zr[0] + (zwR - bw * sc) / 2;
-                by = (Hp - bh * sc) / 2 + bh * sc;
-                const cyc = 10, tt = t % cyc;
-                const act = [];
-                centers.forEach((ci, k) => {
-                    const life = (tt - k * 1.8) / 2.6;
-                    if (life > 0 && life < 1) { const w = Math.sin(Math.PI * life); act.push({ x: bx + dots[ci].a * bw * sc, y: by - dots[ci].v * bh * sc, w: w * w }); }
-                });
-                const R = bw * sc * 0.1;
-                ctx.fillStyle = pal.dot; ctx.globalAlpha = pal.base * 0.7;
-                ctx.beginPath();
-                const hotDots = [];
-                for (let i = 0; i < dots.length; i++) {
-                    const x = bx + dots[i].a * bw * sc, y = by - dots[i].v * bh * sc;
-                    let h = 0;
-                    for (let a = 0; a < act.length; a++) {
-                        const dx = x - act[a].x, dy = y - act[a].y;
-                        h = Math.max(h, act[a].w * Math.exp(-(dx * dx + dy * dy) / (R * R * 0.7)));
-                    }
-                    if (h > 0.12) hotDots.push(x, y, h);
-                    ctx.moveTo(x + 1.1, y); ctx.arc(x, y, 1.1, 0, 6.2832);
-                }
-                ctx.fill();
-                ctx.fillStyle = pal.a2;
-                for (let n = 0; n < hotDots.length; n += 3) {
-                    ctx.globalAlpha = 0.3 + 0.7 * hotDots[n + 2];
-                    ctx.beginPath(); ctx.arc(hotDots[n], hotDots[n + 1], 1.4 + hotDots[n + 2] * 1.1, 0, 6.2832); ctx.fill();
-                }
-                act.forEach((a) => {
-                    if (pal.add || isCinema()) {
-                        const g = ctx.createRadialGradient(a.x, a.y, 0, a.x, a.y, R * 1.4);
-                        g.addColorStop(0, pal.a2); g.addColorStop(1, 'rgba(0,0,0,0)');
-                        ctx.globalAlpha = 0.35 * a.w; ctx.fillStyle = g;
-                        ctx.beginPath(); ctx.arc(a.x, a.y, R * 1.4, 0, 6.2832); ctx.fill();
-                    }
-                    ctx.globalAlpha = 0.9 * a.w; ctx.strokeStyle = pal.a1; ctx.lineWidth = 1;
-                    const rg = 6 + (1 - a.w) * 8;
-                    ctx.beginPath(); ctx.arc(a.x, a.y, rg, 0, 6.2832);
-                    ctx.moveTo(a.x - rg - 4, a.y); ctx.lineTo(a.x - rg + 3, a.y);
-                    ctx.moveTo(a.x + rg - 3, a.y); ctx.lineTo(a.x + rg + 4, a.y);
-                    ctx.moveTo(a.x, a.y - rg - 4); ctx.lineTo(a.x, a.y - rg + 3);
-                    ctx.moveTo(a.x, a.y + rg - 3); ctx.lineTo(a.x, a.y + rg + 4);
-                    ctx.stroke();
-                });
-            }
-
-            // ---------- labels
-            if (labels) {
-                ctx.globalCompositeOperation = 'source-over';
-                ctx.font = '11px Inter, system-ui, sans-serif';
-                ctx.textAlign = 'center'; ctx.fillStyle = pal.dot; ctx.globalAlpha = 0.7;
-                ctx.fillText('EEG 7×7×7', (zl[0] + zl[1]) / 2, H - 4);
-                ctx.fillText('3-D encoder–decoder', (zm[0] + zm[1]) / 2, H - 4);
-                ctx.fillText('source volume + centers', (zr[0] + zr[1]) / 2, H - 4);
-            }
-            ctx.globalAlpha = 1;
-            ctx.globalCompositeOperation = 'source-over';
-        }
-
-        function loop(now) {
+        function tick() {
             raf = 0;
-            if (!visible || document.hidden || reduced()) return;
-            draw(now);
-            raf = requestAnimationFrame(loop);
+            const on = isCinema() && !reduced();
+            const vh = window.innerHeight;
+            let moving = false;
+            st.forEach((s, h) => {
+                let target = 0;
+                if (on && s.vis) {
+                    const r = h.getBoundingClientRect();
+                    target = clamp(((r.top + r.height / 2) - vh / 2) / vh, -1, 1) * -16;   // px, small
+                } else if (!on && s.cur === 0) return;
+                const next = on ? s.cur + (target - s.cur) * 0.12 : 0;
+                if (Math.abs(next - s.cur) > 0.01 || (!on && s.cur !== 0)) {
+                    s.cur = Math.abs(next) < 0.02 && !on ? 0 : next;
+                    h.style.setProperty('--par', s.cur.toFixed(2) + 'px');
+                    moving = true;
+                }
+            });
+            if (moving) raf = requestAnimationFrame(tick);
         }
-        function sync() {
-            if (visible && !document.hidden && !reduced()) { if (!raf) raf = requestAnimationFrame(loop); }
-            else if (raf) { cancelAnimationFrame(raf); raf = 0; }
-        }
+        function kick() { if (!raf) raf = requestAnimationFrame(tick); }
+        window.addEventListener('scroll', kick, { passive: true });
+        window.addEventListener('resize', kick, { passive: true });
+        document.addEventListener('stylechange', kick);
+        kick();
+    }
 
-        size();
-        if ('ResizeObserver' in window) new ResizeObserver(size).observe(parent);
-        else window.addEventListener('resize', size, { passive: true });
-        document.addEventListener('visibilitychange', sync);
-        document.addEventListener('stylechange', () => { if (!raf) draw(performance.now()); });
-        new MutationObserver(() => { if (!raf) draw(performance.now()); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-        if (reduceMQ.addEventListener) reduceMQ.addEventListener('change', () => { sync(); draw(performance.now()); });
-
-        if ('IntersectionObserver' in window) {
-            new IntersectionObserver((entries) => {
-                entries.forEach((en) => {
-                    visible = en.isIntersecting;
-                    if (visible && !pulsed) {
-                        pulsed = true;
-                        const b = brain();
-                        if (b && b.pulseDVSI) b.pulseDVSI();
-                    }
-                    sync();
-                });
-            }, { threshold: 0.15 }).observe(cv);
-        } else { visible = true; sync(); }
+    /* ======================================= 7. DVSI: trigger the brain pulse once */
+    function initDvsi() {
+        const el = document.getElementById('dvsi');
+        if (!el || !('IntersectionObserver' in window)) return;
+        const io = new IntersectionObserver((entries) => {
+            if (!entries.some((en) => en.isIntersecting)) return;
+            io.disconnect();
+            const b = brain();
+            if (b && b.pulseDVSI) b.pulseDVSI();
+        }, { threshold: 0.15 });
+        io.observe(el);
     }
 
     /* =================================================================== init */
     function init() {
         initReveal();
         initScramble();
+        initParallax();
         initDvsi();
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

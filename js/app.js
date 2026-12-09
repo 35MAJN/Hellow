@@ -16,7 +16,7 @@ const translations = {
         "nav-resume": "Resume",
         "dvsi-status": "Manuscript in progress",
         "dvsi-title": "DVSI — Deep Volumetric Source Imaging",
-        "dvsi-desc": "A 3-D convolutional encoder–decoder for whole-brain EEG source imaging. Scalp EEG enters as a volumetric 7 × 7 × 7 grid that keeps the neighbourhood of the electrodes; a whole-brain source volume and up to five candidate source centers come out.",
+        "dvsi-desc": "A 3-D deep-learning approach to whole-brain EEG source imaging: scalp EEG is arranged as a volume, and the network returns a whole-brain source map with candidate source centers.",
         "dvsi-authors": "M. Javadinasab, E. Darestani Farahani, A. Abdolali",
         "dvsi-tag-1": "3-D CNN",
         "dvsi-tag-2": "EEG inverse problem",
@@ -293,7 +293,7 @@ const translations = {
         "nav-resume": "رزومه",
         "dvsi-status": "مقاله در دست تدوین",
         "dvsi-title": "DVSI — تصویربرداری حجمی عمیق از منابع مغزی",
-        "dvsi-desc": "یک شبکه کدگذار–کدگشای کانولوشنی سه‌بعدی برای تصویربرداری منابع EEG در کل مغز. سیگنال EEG سطح سر به‌صورت یک شبکه حجمی ۷ × ۷ × ۷ که همسایگی الکترودها را حفظ می‌کند وارد مدل می‌شود؛ خروجی یک حجم منبع برای کل مغز و حداکثر پنج مرکز منبع نامزد است.",
+        "dvsi-desc": "رویکردی یادگیری عمیق و سه‌بعدی برای تصویربرداری منابع EEG در کل مغز: سیگنال EEG سطح سر به‌صورت یک حجم مرتب می‌شود و شبکه یک نقشهٔ منبع برای کل مغز همراه با مراکز منبع کاندید برمی‌گرداند.",
         "dvsi-authors": "م. جوادی‌نسب، ا. دارستانی فراهانی، ع. عبدالعالی",
         "dvsi-tag-1": "CNN سه‌بعدی",
         "dvsi-tag-2": "مسئله معکوس EEG",
@@ -976,12 +976,31 @@ function initPWA() {
         pwaNavBtn.style.display = 'inline-flex';
     }
 
+    // Show the install banner only after ~25s AND once the visitor scrolled past the hero
+    let bannerScheduled = false;
+    function scheduleBanner() {
+        if (bannerScheduled || !pwaBanner) return;
+        bannerScheduled = true;
+        let timeUp = false, scrolled = false, shown = false;
+        const tryShow = () => {
+            if (shown || !timeUp || !scrolled || sessionStorage.getItem('pwa_banner_dismissed')) return;
+            shown = true;
+            window.removeEventListener('scroll', onScroll);
+            pwaBanner.style.display = 'flex';
+        };
+        const onScroll = () => {
+            const hero = document.getElementById('hero');
+            const limit = hero ? hero.offsetHeight : window.innerHeight;
+            if (window.scrollY > limit) { scrolled = true; tryShow(); }
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        setTimeout(() => { timeUp = true; tryShow(); }, 25000);
+    }
+
     if (isIOS) {
         if (pwaDrawerBtn) pwaDrawerBtn.style.display = 'block';
         if (pwaBanner && !sessionStorage.getItem('pwa_banner_dismissed')) {
-            setTimeout(() => {
-                pwaBanner.style.display = 'flex';
-            }, 6000);
+            scheduleBanner();
         }
     }
 
@@ -993,9 +1012,7 @@ function initPWA() {
         if (pwaNavBtn) pwaNavBtn.style.display = 'inline-flex';
         if (pwaDrawerBtn) pwaDrawerBtn.style.display = 'block';
         if (pwaBanner && !sessionStorage.getItem('pwa_banner_dismissed')) {
-            setTimeout(() => {
-                pwaBanner.style.display = 'flex';
-            }, 6000);
+            scheduleBanner();
         }
     });
 
@@ -1203,3 +1220,33 @@ function initMobileNav() {
         }
     });
 }
+
+// ---- Nav scroll-spy: keeps the active nav link in sync with the visible section ----
+(function () {
+    const links = Array.from(document.querySelectorAll('.nav-links .nav-link[href^="#"]'));
+    if (!links.length) return;
+    const targets = links
+        .map((a) => ({ a, el: document.getElementById(a.getAttribute('href').slice(1)) }))
+        .filter((t) => t.el);
+    let ticking = false;
+    function update() {
+        ticking = false;
+        const probe = window.innerHeight * 0.35;
+        let current = targets[0];
+        for (const t of targets) {
+            if (t.el.getBoundingClientRect().top <= probe) current = t;
+        }
+        // Resume group (education, honors, skills...) sits between "projects" and "contact"
+        links.forEach((a) => {
+            const on = a === current.a;
+            a.classList.toggle('active', on);
+            if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+        });
+    }
+    function onScroll() {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    update();
+})();

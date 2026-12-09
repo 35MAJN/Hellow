@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://majn35.ir/sitemap.xml

@@ -1266,3 +1266,212 @@ html[data-style="paper"][data-theme="dark"] .filter-btn.active { color: #0c0a09;
     .nav-controls .btn-install-cta { display: none !important; }
     .hero-kicker { letter-spacing: 0.08em; font-size: 0.66rem; }
 }
+
+/* ==========================================================================
+   UI/UX POLISH PASS — contrast (WCAG AA), focus, nav, install banner
+   ========================================================================== */
+
+/* ---- Contrast tokens ---- */
+html[data-style="paper"][data-theme="light"],
+html[data-style="paper"][data-theme="light"] body {
+    --text-dim: #57534e;        /* 7.0:1 on paper */
+    --accent-text: #0b5f58;     /* kicker / small accent text, 6.7:1 */
+    --halo: #f7f5f0;
+}
+html[data-style="paper"][data-theme="dark"],
+html[data-style="paper"][data-theme="dark"] body {
+    --text-dim: #b4aea9;
+    --accent-text: #5eead4;
+    --halo: #141311;
+}
+html[data-style="cinema"][data-theme="light"],
+html[data-style="cinema"][data-theme="light"] body {
+    --accent: #0369a1;          /* white on accent 5.9:1 */
+    --accent-light: #075985;
+    --accent-glow: rgba(3, 105, 161, 0.16);
+    --pulse-color: #0369a1;
+    --text-dim: #475569;
+    --accent-text: #075985;
+    --halo: #e8f1fb;
+}
+html[data-style="cinema"][data-theme="dark"],
+html[data-style="cinema"][data-theme="dark"] body {
+    --text-dim: #a9b6c9;
+    --accent-text: #7dd3fc;
+    --halo: #05080e;
+}
+
+/* Text that was using the raw accent on small sizes */
+.hero-kicker,
+.profile-tagline,
+.dvsi-status,
+.stat-detail,
+.footer-copy { color: var(--accent-text, var(--accent)); }
+.stat-detail,
+.footer-copy { color: var(--text-dim); }
+
+/* Filled accent controls: guaranteed text colour */
+html[data-theme="light"] .hero-btn-primary,
+html[data-theme="light"] .style-opt[aria-pressed="true"],
+html[data-theme="light"] .filter-btn.active,
+html[data-theme="light"] .resume-btn:hover,
+html[data-theme="light"] .resume-btn:focus-visible,
+html[data-theme="light"] .pwa-banner-btn-install,
+html[data-theme="light"] .btn-install-cta:hover { color: #fff; }
+html[data-theme="dark"] .hero-btn-primary,
+html[data-theme="dark"] .style-opt[aria-pressed="true"],
+html[data-theme="dark"] .filter-btn.active,
+html[data-theme="dark"] .resume-btn:hover,
+html[data-theme="dark"] .resume-btn:focus-visible,
+html[data-theme="dark"] .pwa-banner-btn-install,
+html[data-theme="dark"] .btn-install-cta:hover { color: #04121f !important; }
+html[data-theme="light"] .btn-install-cta:hover { color: #fff !important; }
+html[data-style="paper"] .filter-btn.active,
+html[data-style="cinema"] .filter-btn.active { background: var(--accent); border-color: var(--accent); }
+.btn-install-cta { color: var(--accent-text, var(--accent)); }
+html[data-theme="dark"] .btn-install-cta { color: #7dd3fc; }
+.resume-btn { color: var(--accent-text, var(--accent)); }
+.nav-link:hover, .nav-link.active { color: var(--accent-text, var(--accent)); }
+.nav-link { color: var(--text-main); opacity: 0.86; }
+.nav-link:hover, .nav-link.active { opacity: 1; }
+.scroll-indicator { color: var(--text-muted); }
+.pwa-banner-sub { color: var(--text-muted); }
+
+/* ---- Hero: legibility over the WebGL brain ---- */
+.hero-kicker,
+.hero-lede,
+.hero-name {
+    text-shadow: 0 0 18px var(--halo, transparent), 0 0 2px var(--halo, transparent), 0 0 36px var(--halo, transparent);
+}
+.hero-kicker { font-weight: 700; }
+.hero-lede { color: var(--text-main); opacity: 0.88; max-width: 56ch; }
+/* gradient-clipped cinema name cannot take a text-shadow without a box; use filter */
+html[data-style="cinema"] .hero-name { text-shadow: none; filter: drop-shadow(0 0 14px var(--halo)); }
+html[data-style="cinema"][data-theme="light"] .hero-name {
+    background-image: linear-gradient(120deg, #0c4a6e, #075985 40%, #5b21b6 72%, #92400e);
+}
+
+/* ---- Readable measure & heading rhythm ---- */
+.profile-bio, .dvsi-desc, .section-desc, .timeline-content li, .card-desc { max-width: 72ch; }
+.section-title { line-height: 1.2; text-wrap: balance; }
+.section-header { margin-bottom: 32px; }
+.dvsi-tags { gap: 8px; }
+.dvsi-tags li { color: var(--text-main); }
+
+/* ---- Anchors under the fixed nav ---- */
+section[id], [id].glass-card, #resume, #hero, .resume > section { scroll-margin-top: calc(var(--nav-height, 64px) + 40px); }
+
+/* ---- Focus rings (everything interactive) ---- */
+:focus-visible {
+    outline: 2px solid var(--accent-text, var(--accent));
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--accent-text, var(--accent));
+    outline-offset: 3px;
+    box-shadow: 0 0 0 5px var(--accent-glow);
+}
+.nav-link:focus-visible { border-radius: 4px; }
+.btn-icon:focus-visible, .btn-siglab:focus-visible, .btn-install-cta:focus-visible, .btn-cv-pill:focus-visible { border-radius: 999px; }
+.btn-icon:focus-visible { border-radius: 50%; }
+
+/* ---- Nav: breathing room, no collisions ---- */
+.nav-links { flex: 1 1 auto; justify-content: center; gap: 20px; margin: 0 16px; min-width: 0; }
+.btn-siglab { flex-shrink: 0; }
+.nav-controls { flex-shrink: 0; gap: 8px; }
+.nav-link { white-space: nowrap; }
+html[dir="rtl"] .nav-link::after { left: auto; right: 0; }
+/* Contact pill duplicates the Contact nav link; install CTA is icon-only on the bar (tooltip + banner carry the text) */
+.nav-controls .btn-cv-pill { display: none; }
+@media (min-width: 1px) {
+    .nav-links { gap: 18px; }
+    .btn-install-cta span.btn-install-text { display: none; }
+    .btn-install-cta { width: 38px; height: 38px; padding: 0; justify-content: center; border-radius: 50%; }
+    .btn-install-cta .pwa-badge-pulse { position: absolute; top: 5px; right: 5px; width: 6px; height: 6px; }
+    html[dir="rtl"] .btn-install-cta .pwa-badge-pulse { right: auto; left: 5px; }
+}
+@media (max-width: 1320px) { .nav-links { gap: 14px; margin: 0 10px; } }
+@media (max-width: 1140px) {
+    .nav-links { gap: 10px; margin: 0 6px; }
+    .nav-link { font-size: 0.8rem; }
+    .btn-siglab .siglab-text { font-size: 0.82rem; }
+}
+@media (max-width: 992px) {
+    .nav-controls { gap: 6px; }
+}
+
+/* ---- Style switch: understandable ---- */
+.style-switch { cursor: default; }
+.style-opt span { display: inline; }
+.style-opt { min-width: 32px; }
+@media (max-width: 1140px) and (min-width: 993px) { .style-opt span { display: none; } }
+@media (max-width: 992px) { .style-opt span { display: none; } }
+.mobile-drawer-style .style-opt span { display: inline; }
+
+/* ---- Install banner: compact, bottom-left, slide in ---- */
+.pwa-banner {
+    left: 24px;
+    right: auto;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    transform: none;
+    width: min(340px, calc(100vw - 48px));
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: var(--paper-bg, var(--liquid-bg));
+    border: 1px solid var(--liquid-border);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+    animation: pwaSlideIn 0.5s var(--ease-out) both;
+}
+html[data-style="cinema"][data-theme="light"] .pwa-banner { background: rgba(255,255,255,.94); }
+html[data-style="cinema"][data-theme="dark"] .pwa-banner { background: rgba(10,16,28,.94); }
+html[dir="rtl"] .pwa-banner { left: auto; right: 24px; animation-name: pwaSlideInRtl; }
+@keyframes pwaSlideIn { from { transform: translateX(-24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes pwaSlideInRtl { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.pwa-banner-title { font-size: 0.84rem; }
+.pwa-banner-sub { font-size: 0.76rem; white-space: normal; }
+.pwa-banner-btn-install { padding: 6px 12px; min-height: 34px; font-size: 0.8rem; }
+@media (max-width: 720px) {
+    .pwa-banner { left: 12px; right: 12px; width: auto; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
+    html[dir="rtl"] .pwa-banner { left: 12px; right: 12px; }
+}
+
+/* ---- Mobile hero ---- */
+@media (max-width: 720px) {
+    #hero { padding-top: calc(var(--nav-height, 64px) + 32px); min-height: 80svh; }
+    .hero-kicker { font-size: 0.7rem; letter-spacing: 0.08em; line-height: 1.5; text-wrap: balance; }
+    .hero-name { font-size: clamp(2.1rem, 10.5vw, 2.8rem); }
+    .hero-lede { font-size: 1rem; }
+    .hero-actions { width: 100%; }
+    .hero-actions .hero-btn { flex: 1 1 140px; }
+    .glass-card { padding: 24px 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .pwa-banner { animation: none; }
+}
+
+/* Paper hero copy sits in the left column (critical CSS centres .hero-copy) */
+html[data-style="paper"] .hero-copy { margin-left: 0; margin-right: auto; }
+html[dir="rtl"][data-style="paper"] .hero-copy { margin-left: auto; margin-right: 0; }
+@media (max-width: 899px) { html[data-style="paper"] .hero-copy { margin: 0 auto; } }
+
+/* ---- DVSI card: full-width figure on top, text below ---- */
+.dvsi-card,
+.dvsi-card.glass-card { display: flex; flex-direction: column; gap: 24px; padding: 24px; }
+.dvsi-glyph {
+    width: 100%;
+    aspect-ratio: 3.2 / 1;
+    min-height: 240px;
+    border-radius: 14px;
+}
+html[data-style="cinema"] .dvsi-glyph { border: 0; background: none; }
+html[data-style="paper"] .dvsi-glyph { border: 1px solid var(--paper-rule); background: transparent; }
+.dvsi-body { max-width: 72ch; width: 100%; margin: 0 auto; }
+@media (min-width: 860px) {
+    .dvsi-card { display: flex; grid-template-columns: none; padding: 32px; gap: 28px; }
+}
+@media (max-width: 720px) {
+    .dvsi-glyph { aspect-ratio: 1.8 / 1; min-height: 0; }
+    .dvsi-card { padding: 16px; gap: 20px; }
+}
+.dvsi-body { margin: 0; }

@@ -94,7 +94,7 @@ attribute vec2 aSeed;
 uniform mat4 uMVP;
 uniform mat4 uMV;
 uniform vec2 uShift;
-uniform float uTime, uMorph, uScatter, uSize, uProj, uWave, uAlpha, uAdditive;
+uniform float uTime, uMorph, uScatter, uSize, uProj, uWave, uAlpha, uAdditive, uPunch, uFocus, uDof, uHalf;
 uniform vec4 uRegion[4];
 uniform float uRegionAmt[4];
 uniform vec4 uSrc[5];
@@ -124,8 +124,14 @@ void main() {
     vec3 drift = vec3(7.0 + 7.0 * seed, 3.5 + 4.0 * aSeed.y, -2.0 + 4.0 * fract(seed * 7.13));
     p += (drift + swirl(aPos * 1.7, seed) * 2.5) * sc;
 
+    // Thanos half-snap: exactly the points with aSeed.y < 0.5 turn to dust, staggered by seed
+    float hs = step(aSeed.y, 0.4999);
+    float h2 = hs * clamp(uHalf * 1.55 - seed * 0.55, 0.0, 1.0);
+    h2 = h2 * h2;
+    p += (vec3(8.0 + 6.0 * seed, 4.0 + 3.0 * aSeed.y, -2.0 + 4.0 * fract(seed * 7.13)) + swirl(aPos * 1.3, seed) * 2.8) * h2;
+
     // breathing
-    p *= 1.0 + 0.012 * sin(uTime * 1.1 + seed * 0.6);
+    p *= 1.0 + 0.012 * sin(uTime * 1.1 + seed * 0.6) + uPunch;
 
     // activity: region lights + candidate centers + idle travelling wave
     float act = 0.0;
@@ -157,7 +163,9 @@ void main() {
     vec4 mv = uMV * vec4(p, 1.0);
     gl_Position = uMVP * vec4(p, 1.0);
     gl_Position.xy += uShift * gl_Position.w;
-    float size = uSize * (1.0 + a * 0.9 + (1.0 - m) * 0.35) * (0.75 + 0.5 * aSeed.y);
+    // depth of field feel: points away from the focal plane swell and soften
+    float blur = smoothstep(1.5, 8.0, abs(-mv.z - uFocus)) * uDof;
+    float size = uSize * (1.0 + a * 0.9 + (1.0 - m) * 0.35 + blur * 0.4) * (0.75 + 0.5 * aSeed.y) * (1.0 - h2 * 0.6);
     gl_PointSize = clamp(size * uProj / -mv.z, 1.0, 48.0);
 
     float depthFade = smoothstep(-34.0, -20.0, mv.z);
@@ -169,7 +177,7 @@ void main() {
     float inside = smoothstep(uClear.x - 0.06, uClear.x + 0.04, ndc.x) * smoothstep(uClear.z + 0.06, uClear.z - 0.04, ndc.x)
                  * smoothstep(uClear.y - 0.06, uClear.y + 0.04, ndc.y) * smoothstep(uClear.w + 0.06, uClear.w - 0.04, ndc.y);
     float clearF = 1.0 - uClearAmt * inside * (1.0 - hot * 0.5);
-    vAlpha = uAlpha * (baseA + a * 0.6) * shimmer * clearF * (1.0 - sc * 0.9);
+    vAlpha = uAlpha * (baseA + a * 0.6) * shimmer * clearF * (1.0 - sc * 0.9) * (1.0 - blur * 0.38) * (1.0 - smoothstep(0.0, 0.85, h2));
 }`;
 
     const POINT_FS = `
@@ -196,7 +204,9 @@ attribute vec3 aB;
 attribute vec2 aT; // x: position along the arc, y: phase
 uniform mat4 uMVP;
 uniform vec2 uShift;
-uniform float uTime, uVis, uScatter, uAlpha;
+uniform float uTime, uVis, uScatter, uAlpha, uHalf;
+uniform vec4 uSrc[5];
+uniform float uSrcAge[5];
 varying float vA;
 void main() {
     float t = aT.x;
@@ -207,9 +217,23 @@ void main() {
     gl_Position = uMVP * vec4(p, 1.0);
     gl_Position.xy += uShift * gl_Position.w;
     float head = fract(uTime * 0.22 + aT.y);
-    float pulse = exp(-pow((t - head) * 9.0, 2.0));
+    float pulse = exp(-pow((t - head) * 9.0, 2.0)) * 0.55;
+    // pulses launched from active evoked sources travel along the arcs that start or end near them
+    float sync = 0.0;
+    for (int i = 0; i < 5; i++) {
+        float w = uSrc[i].w;
+        if (w > 0.02) {
+            float age = uSrcAge[i];
+            float dA = length(aA - uSrc[i].xyz);
+            float dB = length(aB - uSrc[i].xyz);
+            float hA = age * 1.3;
+            float hB = 1.0 - age * 1.3;
+            sync += step(dA, 2.8) * exp(-pow((t - hA) * 8.0, 2.0)) * w * (1.0 - dA / 2.8);
+            sync += step(dB, 2.8) * exp(-pow((t - hB) * 8.0, 2.0)) * w * (1.0 - dB / 2.8);
+        }
+    }
     float ends = smoothstep(0.0, 0.12, t) * smoothstep(1.0, 0.88, t);
-    vA = uAlpha * uVis * ends * (0.10 + 0.9 * pulse) * (1.0 - uScatter);
+    vA = uAlpha * uVis * ends * (0.10 + 0.9 * pulse + 1.6 * min(sync, 1.0)) * (1.0 - uScatter) * (1.0 - uHalf * 0.55);
 }`;
 
     const LINE_FS = `
@@ -279,7 +303,8 @@ void main() {
         rotX: SECTIONS.hero.rx, rotY: SECTIONS.hero.ry, tRotX: SECTIONS.hero.rx, tRotY: SECTIONS.hero.ry,
         parX: 0, parY: 0, tParX: 0, tParY: 0, dragX: 0, dragY: 0, drag: false,
         autoYaw: 0,
-        morph: 0, scatter: 0, wave: 1,
+        morph: 0, scatter: 0, wave: 1, punch: 0, half: 0,
+        v: {}, dvx: 0, dvy: 0,
         shiftX: 0, shiftY: 0, scale: 1, alpha: 0, lineVis: 0,
         regions: [], // {c:[x,y,z,r], amt, target}
         sources: Array.from({ length: 5 }, () => ({ x: 0, y: 0, z: 0, age: 0, amp: 1, life: 0, on: false })),
@@ -317,6 +342,7 @@ void main() {
     const markData = new Float32Array(5 * 4);
     const REG = new Float32Array(16), AMT = new Float32Array(4);
     const SRC_R = new Float32Array(5).fill(1);
+    const SRC_AGE = new Float32Array(5);
     const CLEAR = new Float32Array([2, 2, 2, 2]);
     const P = new Float32Array(16), V = new Float32Array(16), MVP = new Float32Array(16);
     let projScale = 1, width = 0, height = 0, dpr = 1;
@@ -541,11 +567,19 @@ void main() {
 
     function snap() {
         if (reduceMotion.matches) return Promise.resolve();
-        return tween('scatter', 1, 650, easeIn);
+        return tween('scatter', 1, 380, (t) => t * t);
+    }
+    function snapHalf() {
+        if (reduceMotion.matches) { S.half = 1; kick(); return Promise.resolve(); }
+        return tween('half', 1, 1200, (t) => t * t * t);
+    }
+    function restoreHalf() {
+        if (reduceMotion.matches) { S.half = 0; kick(); return Promise.resolve(); }
+        return tween('half', 0, 1200, (t) => 1 - Math.pow(1 - t, 3));
     }
     function reassemble() {
         if (reduceMotion.matches) { S.scatter = 0; kick(); return Promise.resolve(); }
-        return tween('scatter', 0, 1300, easeOut, 120);
+        return tween('scatter', 0, 1000, (t) => 1 - Math.pow(1 - t, 4));
     }
 
     function replayIntro() {
@@ -553,8 +587,14 @@ void main() {
         S.morph = 0;
         const cinema = S.style === 'cinema';
         S.alpha = 0;
+        // lattice fades in, contracts slightly (anticipation), blooms into the brain, then settles
+        S.punch = 0;
         tween('alpha', 1, cinema ? 700 : 500, easeOut);
-        tween('morph', 1, cinema ? 2600 : 1900, easeInOut, cinema ? 550 : 150);
+        tween('punch', -0.07, 460, easeOut, cinema ? 260 : 100).then(() => tween('punch', 0, 700, (t) => 1 - Math.pow(1 - t, 3)));
+        const dur = cinema ? 2600 : 1900;
+        tween('morph', 1, dur, (t) => easeInOut(t), cinema ? 700 : 520).then(() => {
+            tween('punch', 0.02, 220, easeOut).then(() => tween('punch', 0, 900, (t) => 1 - Math.pow(1 - t, 3)));
+        });
     }
 
     // layout: where the brain sits for each style, hero vs. body
@@ -566,7 +606,7 @@ void main() {
             if (mobile) { hx = 0; hy = 0.60; hs = 0.62; ha = 0.75; }
             else { hx = 0.50; hy = 0.0; hs = 0.92; ha = 1; }
             // body: a quiet figure in the right margin, never behind running text
-            bx = mobile ? 0 : 0.62; by = 0; bs = mobile ? 1.0 : 0.85; ba = mobile ? 0.10 : (S.theme === 'dark' ? 0.30 : 0.24);
+            bx = mobile ? 0 : 0.78; by = 0; bs = mobile ? 1.0 : 0.8; ba = mobile ? 0.08 : (S.theme === 'dark' ? 0.16 : 0.13);
         } else {
             hx = 0; hy = mobile ? 0.12 : 0.04; hs = mobile ? 0.95 : 1.12; ha = S.theme === 'dark' ? 1 : 0.5;
             bx = 0; by = 0; bs = 1.05; ba = 0.38;
@@ -597,25 +637,36 @@ void main() {
             return true;
         });
 
-        // camera springs
-        const f = still ? 1 : 1 - Math.pow(0.0009, dt); // frame-rate independent smoothing
-        S.rotX += (S.tRotX - S.rotX) * f * 0.55;
-        S.rotY += (S.tRotY - S.rotY) * f * 0.55;
-        S.parX += (S.tParX - S.parX) * f * 0.6;
-        S.parY += (S.tParY - S.parY) * f * 0.6;
-        if (!S.drag) { S.dragX *= 1 - f * 0.35; S.dragY *= 1 - f * 0.35; }
+        // critically damped springs: smooth, no overshoot, frame-rate independent
+        const spr = (key, target, omega) => {
+            if (still) { S[key] = target; S.v[key] = 0; return; }
+            const v = S.v[key] || 0, x = S[key] - target;
+            const e = Math.exp(-omega * dt), tmp = (v + omega * x) * dt;
+            S[key] = target + (x + tmp) * e;
+            S.v[key] = (v - omega * tmp) * e;
+        };
+        const f = still ? 1 : 1 - Math.pow(0.0009, dt);
+        spr('rotX', S.tRotX, 3.0);
+        spr('rotY', S.tRotY, 3.0);
+        spr('parX', S.tParX, 2.6);
+        spr('parY', S.tParY, 2.6);
+        if (!S.drag) {
+            // release: glide with the throw velocity, then ease back to rest slowly
+            if (S.dragSet) { S.v.dragX = S.dvx; S.v.dragY = S.dvy; S.dragSet = false; }
+            spr('dragX', 0, 1.5);
+            spr('dragY', 0, 1.5);
+        } else { S.v.dragX = 0; S.v.dragY = 0; }
         if (!still) S.autoYaw += dt * (S.style === 'cinema' ? 0.06 : 0.035);
 
         const L = layoutTarget();
-        const lf = still ? 1 : f * 0.7;
-        S.shiftX += (L.x - S.shiftX) * lf;
-        S.shiftY += (L.y - S.shiftY) * lf;
-        S.scale += (L.s - S.scale) * lf;
+        spr('shiftX', L.x, 3.6);
+        spr('shiftY', L.y, 3.6);
+        spr('scale', L.s, 3.6);
         const layoutAlpha = L.a;
         S.lineVis += ((S.morph > 0.92 ? 1 : 0) - S.lineVis) * f * 0.5;
 
         // regions
-        S.regions.forEach((r) => { r.amt += (r.target - r.amt) * f * 0.45; });
+        S.regions.forEach((r) => { r.amt += (r.target - r.amt) * f * 0.3; });
         S.regions = S.regions.filter((r) => r.target > 0 || r.amt > 0.01).slice(-4);
 
         // sources (candidate centers)
@@ -642,6 +693,7 @@ void main() {
             }
             // activity spreads a little across the cortex as it evolves
             SRC_R[i] = s.on ? 1.05 + Math.min(1, s.age / 0.6) * 0.7 : 1;
+            SRC_AGE[i] = s.on ? s.age : 0;
             markData[i * 4] = s.x; markData[i * 4 + 1] = s.y; markData[i * 4 + 2] = s.z; markData[i * 4 + 3] = w;
         });
 
@@ -673,8 +725,11 @@ void main() {
             gl.uniform1f(u.uTime, timeAcc);
             gl.uniform1f(u.uVis, S.lineVis * (S.style === 'paper' ? 0.55 : 0.75));
             gl.uniform1f(u.uScatter, S.scatter);
+            gl.uniform1f(u.uHalf, S.half);
             gl.uniform1f(u.uAlpha, alpha);
             gl.uniform3fv(u.uLine, pal.line);
+            gl.uniform4fv(u.uSrc, markData);
+            gl.uniform1fv(u.uSrcAge, SRC_AGE);
             bindAttr(progLines, 'aA', bufLA, 3);
             bindAttr(progLines, 'aB', bufLB, 3);
             bindAttr(progLines, 'aT', bufLT, 2);
@@ -696,6 +751,10 @@ void main() {
         gl.uniform1f(u.uWave, S.wave * (S.style === 'cinema' ? 1 : 0.6));
         gl.uniform1f(u.uAlpha, alpha);
         gl.uniform1f(u.uAdditive, pal.additive);
+        gl.uniform1f(u.uPunch, S.punch);
+        gl.uniform1f(u.uHalf, S.half);
+        gl.uniform1f(u.uFocus, R);
+        gl.uniform1f(u.uDof, 0.45 + 0.55 * pal.soft);
         gl.uniform1f(u.uSoft, pal.soft);
         gl.uniform3fv(u.uBase0, pal.base0);
         gl.uniform3fv(u.uBase1, pal.base1);
@@ -738,7 +797,7 @@ void main() {
 
         // keep running while anything moves; reduced motion renders on demand only
         const settling = Math.abs(S.tRotX - S.rotX) + Math.abs(S.tRotY - S.rotY) + Math.abs(L.a - layoutAlpha) +
-            Math.abs(L.x - S.shiftX) + Math.abs(L.s - S.scale) > 0.001;
+            Math.abs(L.x - S.shiftX) + Math.abs(L.s - S.scale) + Math.abs(S.dragX) + Math.abs(S.dragY) > 0.001;
         if (!still || tweening || settling || S.drag) raf = requestAnimationFrame(frame);
     }
 
@@ -748,15 +807,19 @@ void main() {
         const nx = (e.clientX / width) * 2 - 1, ny = -(e.clientY / height) * 2 + 1;
         S.tParX = nx * 0.10; S.tParY = ny * 0.07;
         if (S.drag) {
-            S.dragY += (e.clientX - S.px) * 0.006;
-            S.dragX -= (e.clientY - S.py) * 0.006;
+            const ddy = (e.clientX - S.px) * 0.006, ddx = -(e.clientY - S.py) * 0.006;
+            S.dragY += ddy; S.dragX += ddx;
+            S.dragX = Math.max(-1.2, Math.min(1.2, S.dragX));
+            const tn = performance.now(), dtm = Math.max(8, tn - (S.pt || tn - 16)) / 1000;
+            S.dvy = S.dvy * 0.5 + (ddy / dtm) * 0.5; S.dvx = S.dvx * 0.5 + (ddx / dtm) * 0.5;
+            S.pt = tn;
             S.px = e.clientX; S.py = e.clientY;
         }
         kick();
     }
     function onPointerDown(e) {
         if (e.target.closest('a, button, input, textarea, .glass-card, nav, .hero-copy, .style-switch')) return;
-        S.drag = true; S.px = e.clientX; S.py = e.clientY;
+        S.drag = true; S.px = e.clientX; S.py = e.clientY; S.dvx = 0; S.dvy = 0; S.pt = 0;
     }
     const heroCopy = document.querySelector('.hero-copy');
     function updateClearRect() {
@@ -823,10 +886,10 @@ void main() {
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('pointermove', onPointerMove, { passive: true });
         window.addEventListener('pointerdown', onPointerDown, { passive: true });
-        window.addEventListener('pointerup', () => { S.drag = false; }, { passive: true });
+        window.addEventListener('pointerup', () => { if (S.drag) { S.drag = false; S.dragSet = true; if (performance.now() - (S.pt || 0) > 90) { S.dvx = 0; S.dvy = 0; } kick(); } }, { passive: true });
         document.addEventListener('visibilitychange', () => { if (!document.hidden) { last = 0; kick(); } });
         reduceMotion.addEventListener && reduceMotion.addEventListener('change', kick);
-        new MutationObserver(() => { readStyle(); kick(); })
+        new MutationObserver(() => { readStyle(); if (S.style === 'paper' && S.half > 0) restoreHalf(); kick(); })
             .observe(document.documentElement, { attributes: true, attributeFilter: ['data-style', 'data-theme'] });
         canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); cancelAnimationFrame(raf); raf = 0; started = false; });
     }
@@ -834,6 +897,8 @@ void main() {
     window.Brain = {
         setSection,
         snap,
+        snapHalf,
+        restoreHalf,
         reassemble,
         replayIntro,
         pulseDVSI,

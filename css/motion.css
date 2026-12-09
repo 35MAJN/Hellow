@@ -1,0 +1,49 @@
+/* Motion layer extras (owned by motion.js). Cinema effects are gated by data-style. */
+
+/* Soft cursor glow: one fixed element, positioned by transform (motion.js) */
+.cursor-glow {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 460px;
+    height: 460px;
+    margin: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0.06) 38%, rgba(56, 189, 248, 0) 68%);
+    mix-blend-mode: screen;
+    transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    will-change: transform;
+    display: none;
+}
+html[data-style="cinema"] .cursor-glow { display: block; }
+html[data-style="cinema"][data-theme="light"] .cursor-glow {
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.10) 0%, rgba(37, 99, 235, 0.04) 40%, rgba(37, 99, 235, 0) 68%);
+    mix-blend-mode: multiply;
+}
+
+/* Header parallax: --par is set per header by motion.js */
+html[data-style="cinema"] .section-header .section-title,
+html[data-style="cinema"] .section-header .section-kicker {
+    transform: translate3d(0, var(--par, 0px), 0);
+    will-change: transform;
+}
+html[data-style="cinema"] .section-header .section-desc {
+    transform: translate3d(0, calc(var(--par, 0px) * 0.5), 0);
+}
+
+/* Cinema reveal: slight 3D tilt-in (more specific than styles.css, so link order is irrelevant) */
+html[data-style="cinema"].js-reveal body .reveal:not(.is-in):not(.section-header) {
+    transform: perspective(1000px) translate3d(0, 28px, -40px) rotateX(5deg) scale(0.985);
+    transform-origin: 50% 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cursor-glow { display: none !important; }
+    html[data-style="cinema"] .section-header .section-title,
+    html[data-style="cinema"] .section-header .section-kicker,
+    html[data-style="cinema"] .section-header .section-desc { transform: none !important; }
+    html[data-style="cinema"].js-reveal body .reveal:not(.is-in) { transform: none !important; }
+}
