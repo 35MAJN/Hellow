@@ -6,6 +6,55 @@
 // --- BILINGUAL TRANSLATION DICTIONARY ---
 const translations = {
     en: {
+        // New keys
+        "style-paper": "Paper",
+        "style-cinema": "Cinema",
+        "hero-kicker": "AI Researcher · EEG Source Imaging · Signal Processing",
+        "hero-lede": "I build deep-learning models that estimate where in the brain a scalp EEG signal comes from — in three dimensions.",
+        "hero-cta-research": "Research",
+        "hero-cta-resume": "Resume",
+        "nav-resume": "Resume",
+        "dvsi-status": "Manuscript in progress",
+        "dvsi-title": "DVSI — Deep Volumetric Source Imaging",
+        "dvsi-desc": "A 3-D convolutional encoder–decoder for whole-brain EEG source imaging. Scalp EEG enters as a volumetric 7 × 7 × 7 grid that keeps the neighbourhood of the electrodes; a whole-brain source volume and up to five candidate source centers come out.",
+        "dvsi-authors": "M. Javadinasab, E. Darestani Farahani, A. Abdolali",
+        "dvsi-tag-1": "3-D CNN",
+        "dvsi-tag-2": "EEG inverse problem",
+        "dvsi-tag-3": "Volumetric source imaging",
+        "dvsi-tag-4": "Multi-source localization",
+        "sec-resume-kicker": "Curriculum Vitae",
+        "sec-resume-title": "Resume",
+        "sec-resume-desc": "Education, experience, projects, honors and skills.",
+        "resume-print": "Print",
+        "resume-pdf": "PDF",
+        "skill-cat-1": "Artificial Intelligence & ML",
+        "skill-cat-2": "Signal Processing & BCI",
+        "skill-cat-3": "Programming Languages",
+        "skill-cat-4": "Frameworks & Libraries",
+        "skill-cat-5": "Tools & Scientific Software",
+        "skill-cat-6": "Platforms & Embedded",
+        "vol-title": "Volunteer Leadership",
+        "vol-desc": "<strong>Member of Students' Scientific Association, Electrical Engineering School in IUST (Tehran, Iran):</strong> Organizer of series of university events on Artificial Intelligence applications (AI4U) & Lead Poster Designer of the Association (Jan 2021 — 2022).",
+        "lang-title": "Languages",
+        "contact-p": "Let's connect regarding deep learning, EEG source localization, signal processing, or computational neuroscience.",
+        "contact-cv": "Download CV",
+        "exp-2-b5": "<strong>CIFAR-10 Image Classification:</strong> Developed a Deep CNN for CIFAR-10 image classification.",
+        "exp-2-b6": "<strong>GUI for Sigploit:</strong> Developed a graphical user interface for the Sigploit security testing framework.",
+        "exp-2-b7": "<strong>Amazon Sales KPI Analysis:</strong> Analyzed sales data to extract key performance indicators.",
+        "cert-8": "<strong>SoloLearn:</strong> Python Core, Python Data Structures, Data Science.",
+        "cert-9": "<strong>SharifStar:</strong> Professional Communications (Body language, Presentation skills).",
+        "cert-10": "<strong>DecodeCup (May 2023) & DL in Machine Vision Workshop:</strong> Computeronic & IUST.",
+        "proj-1-foot": "2021 · SpeechRecognition, SciPy, Matplotlib, PyDub",
+        "proj-2-foot": "2021 · Computational Electromagnetics",
+        "proj-3-foot": "2018 — 2020 · Hardware, UI, IoT, Telegram Bot",
+        "proj-4-foot": "2018 · Altium Designer, PCB Fabrication",
+        "ref-1-role": "Full Professor, IUST",
+        "ref-1-inst": "Iran University of Science & Technology",
+        "ref-2-role": "Associate Professor, SBU",
+        "ref-2-inst": "Shahid Beheshti University",
+        "ref-3-role": "Postdoctoral Researcher, KU Leuven",
+        "ref-3-inst": "KU Leuven, Belgium",
+
         // Nav
         "nav-home": "Home",
         "nav-about": "About",
@@ -20,7 +69,7 @@ const translations = {
         "nav-menu-title": "Menu",
         "nav-cv": "Curriculum Vitae",
         "btn-install-website": "Install Website",
-        "scroll-indicator": "Explore Core Focus & Research",
+        "scroll-indicator": "Scroll to explore",
         "pwa-install": "Install Website",
         "pwa-installed": "Installed",
         "pwa-install-banner": "Install website for fast offline access",
@@ -53,6 +102,7 @@ const translations = {
 
         // Profile Card
         "hero-name": "Mohammadali Javadinasab",
+        "about-title": "About me",
         "hero-tagline": "AI Researcher · Electrical Engineer (Signal Processing) · Co-founder of LearnAmuse",
         "hero-bio": "M.Sc. student at Shahid Beheshti University and B.Sc. graduate from Iran University of Science & Technology. Specializing in EEG source localization, brain-computer interfaces (BCI), deep learning architectures for neuroimaging, and reinforcement learning.",
         
@@ -60,9 +110,9 @@ const translations = {
         "stat-1-num": "Top 1%",
         "stat-1-lbl": "National Entrance Exam",
         "stat-1-sub": "Ranked among 150,000+ candidates in Math & Physics",
-        "stat-2-num": "Work in Progress",
-        "stat-2-lbl": "IEEE TBME Manuscript",
-        "stat-2-sub": "3D Deep Learning for EEG Source Localization",
+        "stat-2-num": "DVSI",
+        "stat-2-lbl": "Manuscript in progress",
+        "stat-2-sub": "Deep volumetric EEG source imaging",
         "stat-3-num": "Head of 7",
         "stat-3-lbl": "IEEE SPS Cup 2022",
         "stat-3-sub": "Deep CNN for synthetic speech attribution",
@@ -118,11 +168,6 @@ const translations = {
         "res-4-title": "Industrial AI & Decision Making",
         "res-4-desc": "Multi-Attribute Decision Making (MADM: MAIRCA, TOPSIS, PROMETHEE, ELECTRE), supply chain automation, and operations research.",
 
-        // Publications
-        "pub-badge": "Target: IEEE Transactions on Biomedical Engineering (TBME)",
-        "pub-title": "EEG Source Localization Using Deep Learning",
-        "pub-author": "Mohammadali Javadinasab (First Author) · Co-author: Dr. Ehsan Darestani",
-        "pub-desc": "Proposed a novel deep learning architecture using 3D input and output representations to improve the spatial accuracy of identifying neural sources from scalp EEG recordings, with source modeling based on 3D spherical and ellipsoidal shapes.",
 
         // Education Items
         "edu-1-degree": "M.Sc. in Electrical Engineering — Signal Processing",
@@ -238,6 +283,55 @@ const translations = {
         "footer-text": "© 2026 Mohammadali Javadinasab. Crafted with precision in Tehran, Iran."
     },
     fa: {
+        // New keys
+        "style-paper": "کاغذی",
+        "style-cinema": "سینمایی",
+        "hero-kicker": "پژوهشگر هوش مصنوعی · تصویربرداری منابع EEG · پردازش سیگنال",
+        "hero-lede": "مدل‌های یادگیری عمیقی می‌سازم که تخمین می‌زنند سیگنال EEG سطح سر از کجای مغز سرچشمه می‌گیرد — در سه بعد.",
+        "hero-cta-research": "پژوهش‌ها",
+        "hero-cta-resume": "رزومه",
+        "nav-resume": "رزومه",
+        "dvsi-status": "مقاله در دست تدوین",
+        "dvsi-title": "DVSI — تصویربرداری حجمی عمیق از منابع مغزی",
+        "dvsi-desc": "یک شبکه کدگذار–کدگشای کانولوشنی سه‌بعدی برای تصویربرداری منابع EEG در کل مغز. سیگنال EEG سطح سر به‌صورت یک شبکه حجمی ۷ × ۷ × ۷ که همسایگی الکترودها را حفظ می‌کند وارد مدل می‌شود؛ خروجی یک حجم منبع برای کل مغز و حداکثر پنج مرکز منبع نامزد است.",
+        "dvsi-authors": "م. جوادی‌نسب، ا. دارستانی فراهانی، ع. عبدالعالی",
+        "dvsi-tag-1": "CNN سه‌بعدی",
+        "dvsi-tag-2": "مسئله معکوس EEG",
+        "dvsi-tag-3": "تصویربرداری حجمی منابع",
+        "dvsi-tag-4": "مکان‌یابی چندمنبعی",
+        "sec-resume-kicker": "رزومه علمی",
+        "sec-resume-title": "رزومه",
+        "sec-resume-desc": "تحصیلات، سوابق کاری، پروژه‌ها، افتخارات و مهارت‌ها.",
+        "resume-print": "چاپ",
+        "resume-pdf": "PDF",
+        "skill-cat-1": "هوش مصنوعی و یادگیری ماشین",
+        "skill-cat-2": "پردازش سیگنال و BCI",
+        "skill-cat-3": "زبان‌های برنامه‌نویسی",
+        "skill-cat-4": "فریم‌ورک‌ها و کتابخانه‌ها",
+        "skill-cat-5": "ابزارها و نرم‌افزارهای علمی",
+        "skill-cat-6": "پلتفرم‌ها و سیستم‌های نهفته",
+        "vol-title": "فعالیت‌های داوطلبانه",
+        "vol-desc": "<strong>عضو انجمن علمی دانشجویی دانشکده مهندسی برق دانشگاه علم و صنعت ایران (تهران):</strong> برگزارکننده مجموعه رویدادهای دانشگاهی درباره کاربردهای هوش مصنوعی (AI4U) و طراح ارشد پوستر انجمن (دی ۱۳۹۹ — ۱۴۰۰).",
+        "lang-title": "زبان‌ها",
+        "contact-p": "برای گفتگو درباره یادگیری عمیق، مکان‌یابی منابع EEG، پردازش سیگنال یا علوم اعصاب محاسباتی در ارتباط باشید.",
+        "contact-cv": "دانلود رزومه",
+        "exp-2-b5": "<strong>طبقه‌بندی تصاویر CIFAR-10:</strong> توسعه یک شبکه CNN عمیق برای طبقه‌بندی تصاویر CIFAR-10.",
+        "exp-2-b6": "<strong>رابط گرافیکی Sigploit:</strong> توسعه رابط کاربری گرافیکی برای فریم‌ورک تست امنیتی Sigploit.",
+        "exp-2-b7": "<strong>تحلیل شاخص‌های عملکرد فروش آمازون:</strong> تحلیل داده‌های فروش برای استخراج شاخص‌های کلیدی عملکرد (KPI).",
+        "cert-8": "<strong>SoloLearn:</strong> هسته پایتون، ساختارهای داده پایتون، علم داده.",
+        "cert-9": "<strong>SharifStar:</strong> ارتباطات حرفه‌ای (زبان بدن، مهارت ارائه).",
+        "cert-10": "<strong>DecodeCup (اردیبهشت ۱۴۰۲) و کارگاه یادگیری عمیق در بینایی ماشین:</strong> کامپیوترونیک و IUST.",
+        "proj-1-foot": "۱۴۰۰ · SpeechRecognition, SciPy, Matplotlib, PyDub",
+        "proj-2-foot": "۱۴۰۰ · الکترومغناطیس محاسباتی",
+        "proj-3-foot": "۱۳۹۷ — ۱۳۹۹ · سخت‌افزار، رابط کاربری، اینترنت اشیا، ربات تلگرام",
+        "proj-4-foot": "۱۳۹۷ · Altium Designer، ساخت برد مدار چاپی",
+        "ref-1-role": "استاد تمام، دانشگاه علم و صنعت ایران",
+        "ref-1-inst": "دانشگاه علم و صنعت ایران",
+        "ref-2-role": "دانشیار، دانشگاه شهید بهشتی",
+        "ref-2-inst": "دانشگاه شهید بهشتی",
+        "ref-3-role": "پژوهشگر پسادکتری، KU Leuven",
+        "ref-3-inst": "KU Leuven، بلژیک",
+
         // Nav
         "nav-home": "خانه",
         "nav-about": "درباره من",
@@ -252,7 +346,7 @@ const translations = {
         "nav-menu-title": "منو",
         "nav-cv": "رزومه (CV)",
         "btn-install-website": "نصب وب‌سایت",
-        "scroll-indicator": "مشاهده تمرکز علمی و پژوهش‌ها",
+        "scroll-indicator": "برای ادامه پایین بروید",
         "pwa-install": "نصب وب‌سایت",
         "pwa-installed": "نصب شده",
         "pwa-install-banner": "نصب وب‌سایت برای دسترسی سریع و آفلاین",
@@ -285,6 +379,7 @@ const translations = {
 
         // Profile Card
         "hero-name": "محمدعلی جوادی‌نسب",
+        "about-title": "درباره من",
         "hero-tagline": "پژوهشگر هوش مصنوعی · مهندس برق (پردازش سیگنال) · هم‌بنیان‌گذار LearnAmuse",
         "hero-bio": "دانشجوی کارشناسی ارشد مهندسی برق (گرایش پردازش سیگنال) در دانشگاه شهید بهشتی و فارغ‌التحصیل کارشناسی از دانشگاه علم و صنعت ایران. متخصص در مکان‌یابی منابع EEG، رابط‌های مغز و رایانه (BCI)، یادگیری عمیق در تصویربرداری عصبی و یادگیری تقویتی.",
 
@@ -292,9 +387,9 @@ const translations = {
         "stat-1-num": "رتبه برتر ۱٪",
         "stat-1-lbl": "کنکور سراسری",
         "stat-1-sub": "در میان بیش از ۱۵۰،۰۰۰ داوطلب رشته ریاضی و فیزیک",
-        "stat-2-num": "در دست انتشار",
-        "stat-2-lbl": "مقاله ژورنال IEEE TBME",
-        "stat-2-sub": "یادگیری عمیق سه‌بعدی برای مکان‌یابی منابع EEG",
+        "stat-2-num": "DVSI",
+        "stat-2-lbl": "مقاله در دست تدوین",
+        "stat-2-sub": "تصویربرداری حجمی عمیق از منابع EEG",
         "stat-3-num": "سرپرست تیم ۷ نفره",
         "stat-3-lbl": "جام جهانی IEEE SPS 2022",
         "stat-3-sub": "مدل CNN عمیق برای تشخیص گفتار سنتز شده",
@@ -350,11 +445,6 @@ const translations = {
         "res-4-title": "هوش مصنوعی در صنعت و مدیریت",
         "res-4-desc": "روش‌های تصمیم‌گیری چندمعیاره (MADM: TOPSIS، MAIRCA، PROMETHEE، ELECTRE)، اتوماسیون زنجیره تامین و تحقیق در عملیات.",
 
-        // Publications
-        "pub-badge": "در حال آماده‌سازی برای IEEE Transactions on Biomedical Engineering (TBME)",
-        "pub-title": "مکان‌یابی منابع EEG با استفاده از یادگیری عمیق",
-        "pub-author": "محمدعلی جوادی‌نسب (نویسنده اول) · نویسنده همکار: دکتر احسان دارستانی",
-        "pub-desc": "ارائه یک معماری نوین یادگیری عمیق با بازنمایی‌های سه‌بعدی ورودی و خروجی جهت ارتقای دقت مکانی در شناسایی منابع عصبی از ثبت‌های سطحی EEG، با مدل‌سازی منابع بر پایه اشکال سه‌بعدی کروی و بیضوی.",
 
         // Education Items
         "edu-1-degree": "کارشناسی ارشد مهندسی برق — پردازش سیگنال",
@@ -472,16 +562,24 @@ const translations = {
 };
 
 let currentLang = 'en';
+const originalHTML = new WeakMap();
 
 // Language Toggle Function
-function setLanguage(lang) {
+function setLanguage(lang, persist = true) {
     currentLang = lang;
     document.documentElement.lang = lang;
     document.documentElement.dir = (lang === 'fa') ? 'rtl' : 'ltr';
+    if (persist) {
+        try { localStorage.setItem('lang', lang); } catch (e) { /* storage unavailable */ }
+    }
 
     document.querySelectorAll('[data-t]').forEach(el => {
         const key = el.getAttribute('data-t');
-        if (translations[lang] && translations[lang][key]) {
+        // The HTML itself is the English source; remember it so switching back is lossless
+        if (!originalHTML.has(el)) originalHTML.set(el, el.innerHTML);
+        if (lang === 'en') {
+            el.innerHTML = originalHTML.get(el);
+        } else if (translations[lang] && translations[lang][key]) {
             el.innerHTML = translations[lang][key];
         }
     });
@@ -501,16 +599,14 @@ function setLanguage(lang) {
         }
     }
 
-    if (typeof window.focusBrainRegion === 'function' && window.currentRegionKey) {
-        window.focusBrainRegion(window.currentRegionKey);
-    }
+    document.dispatchEvent(new CustomEvent('languagechange-site', { detail: { lang } }));
 }
 
 // Function to synchronize theme with Signal Lab (siglab.majn35.ir)
 function updateSiglabThemeUrls(theme) {
-    const activeTheme = theme || (document.body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+    const activeTheme = theme || (document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
 
-    // Dynamically update href for all links pointing to Signal Lab
+    // Dynamically update href for all links pointing to Signal Lab (style is NOT shared)
     document.querySelectorAll('a[href*="siglab.majn35.ir"]').forEach(link => {
         try {
             const rawHref = link.getAttribute('href') || 'https://siglab.majn35.ir';
@@ -533,24 +629,26 @@ function updateSiglabThemeUrls(theme) {
     }
 }
 
+// Apply a theme to html + body + icon (+ storage/cookie/siglab links when persist)
+function applyTheme(theme, persist = true) {
+    const t = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    document.body.setAttribute('data-theme', t);
+    const themeBtn = document.getElementById('theme-btn');
+    if (themeBtn) themeBtn.innerHTML = t === 'dark' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+    if (persist) {
+        try { localStorage.setItem('theme', t); } catch (e) { /* storage unavailable */ }
+    }
+    updateSiglabThemeUrls(t);
+}
+
 // Theme Switcher Function
 function toggleTheme() {
-    const body = document.body;
-    const themeBtn = document.getElementById('theme-btn');
-    const isDark = body.getAttribute('data-theme') === 'dark';
-
-    if (isDark) {
-        body.setAttribute('data-theme', 'light');
-        if (themeBtn) themeBtn.innerHTML = '<i class="fas fa-moon"></i>';
-        localStorage.setItem('theme', 'light');
-        updateSiglabThemeUrls('light');
-    } else {
-        body.setAttribute('data-theme', 'dark');
-        if (themeBtn) themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
-        localStorage.setItem('theme', 'dark');
-        updateSiglabThemeUrls('dark');
-    }
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    applyTheme(isDark ? 'light' : 'dark');
 }
+window.toggleTheme = toggleTheme;
+window.applyTheme = applyTheme;
 
 // Filter Function for Cards
 window.filterCards = function(category, btnEl) {
@@ -572,25 +670,23 @@ window.filterCards = function(category, btnEl) {
 
 // Document Ready Initialization
 document.addEventListener('DOMContentLoaded', () => {
-    // Theme initialization (default is bright / light theme)
-    const savedTheme = localStorage.getItem('theme') || 'light';
-    if (savedTheme === 'dark') {
-        document.body.setAttribute('data-theme', 'dark');
-        const themeBtn = document.getElementById('theme-btn');
-        if (themeBtn) themeBtn.innerHTML = '<i class="fas fa-sun"></i>';
-        updateSiglabThemeUrls('dark');
-    } else {
-        document.body.setAttribute('data-theme', 'light');
-        const themeBtn = document.getElementById('theme-btn');
-        if (themeBtn) themeBtn.innerHTML = '<i class="fas fa-moon"></i>';
-        updateSiglabThemeUrls('light');
-    }
+    // Theme was decided pre-paint on <html>; mirror it to body, icon, storage, cookie
+    applyTheme(document.documentElement.getAttribute('data-theme') || 'light');
+
+    // Saved language (English is the markup default, so only apply Persian)
+    let savedLang = null;
+    try { savedLang = localStorage.getItem('lang'); } catch (e) { /* ignore */ }
+    if (savedLang === 'fa') setLanguage('fa', false);
+
+    // Print resume
+    const printBtn = document.getElementById('print-resume-btn');
+    if (printBtn) printBtn.addEventListener('click', () => window.print());
 
     // Ensure clicks on Signal Lab links always carry the real-time active theme
     document.addEventListener('click', (e) => {
         const link = e.target.closest('a[href*="siglab.majn35.ir"]');
         if (link) {
-            const currentTheme = document.body.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+            const currentTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
             try {
                 const rawHref = link.getAttribute('href') || 'https://siglab.majn35.ir';
                 const url = new URL(rawHref.startsWith('http') ? rawHref : `https://siglab.majn35.ir`);
@@ -725,7 +821,7 @@ function initScrollElements() {
     if (heroScrollBtn) {
         heroScrollBtn.addEventListener('click', (e) => {
             e.preventDefault();
-            const target = document.getElementById('research');
+            const target = document.getElementById('profile');
             if (target) {
                 target.scrollIntoView({ behavior: 'smooth' });
             }
@@ -745,7 +841,7 @@ function initScrollElements() {
     });
 }
 
-// 2D Ambient Background Particles (Desktop Only & Throttled)
+// 2D Ambient Background Particles (Cinema style only, desktop only, no rAF otherwise)
 function initBackgroundParticles() {
     const canvas = document.getElementById('bg-canvas');
     if (!canvas) return;
@@ -757,14 +853,18 @@ function initBackgroundParticles() {
     }
 
     const ctx = canvas.getContext('2d');
+    const root = document.documentElement;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const pCount = 18;
     let particles = [];
+    let rafId = 0;
+    let running = false;
+    let lastDraw = 0;
 
     function resize() {
         canvas.width = window.innerWidth;
         canvas.height = window.innerHeight;
     }
-    resize();
-    window.addEventListener('resize', resize, { passive: true });
 
     class BgParticle {
         constructor() {
@@ -790,34 +890,47 @@ function initBackgroundParticles() {
         }
     }
 
-    const pCount = 18;
-    for (let i = 0; i < pCount; i++) {
-        particles.push(new BgParticle());
-    }
-
-    let lastDraw = 0;
     function loop(time) {
-        if (document.hidden || window.scrollY > window.innerHeight * 1.2) {
-            requestAnimationFrame(loop);
-            return;
-        }
-
+        if (!running) return;
+        rafId = requestAnimationFrame(loop);
+        if (document.hidden || window.scrollY > window.innerHeight * 1.2) return;
         // Throttle ambient canvas to ~30fps
-        if (time - lastDraw < 33) {
-            requestAnimationFrame(loop);
-            return;
-        }
+        if (time - lastDraw < 33) return;
         lastDraw = time;
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const isDark = document.body.getAttribute('data-theme') === 'dark';
-        for (let i = 0; i < pCount; i++) {
+        const isDark = root.getAttribute('data-theme') === 'dark';
+        for (let i = 0; i < particles.length; i++) {
             particles[i].update();
             particles[i].draw(isDark);
         }
-        requestAnimationFrame(loop);
     }
-    requestAnimationFrame(loop);
+
+    function start() {
+        if (running) return;
+        running = true;
+        resize();
+        particles = [];
+        for (let i = 0; i < pCount; i++) particles.push(new BgParticle());
+        canvas.style.display = '';
+        rafId = requestAnimationFrame(loop);
+    }
+
+    function stop() {
+        running = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = 0;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function sync() {
+        if (root.getAttribute('data-style') === 'cinema' && !reduceMotion.matches) start();
+        else stop();
+    }
+
+    window.addEventListener('resize', () => { if (running) resize(); }, { passive: true });
+    document.addEventListener('stylechange', sync);
+    sync();
 }
 
 // --- PROGRESSIVE WEB APP (PWA) INSTALL & LIFECYCLE CONTROLLER ---

@@ -8,6 +8,9 @@
 (function () {
     'use strict';
 
+    const isCinema = () => document.documentElement.dataset.style === 'cinema';
+    const reduceMotionMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+
     // --- PROCEDURAL WEB AUDIO SYNTHESIZER ---
     let audioCtx = null;
 
@@ -266,6 +269,15 @@
         }
     };
 
+    // Audio only plays in the cinema style
+    Object.keys(ThanosAudio).forEach(function (k) {
+        const fn = ThanosAudio[k];
+        ThanosAudio[k] = function () {
+            if (!isCinema()) return;
+            return fn.apply(this, arguments);
+        };
+    });
+
     // --- FULLSCREEN THANOS PARTICLE CANVAS ---
     let thanosCanvas = null;
     let thanosCtx = null;
@@ -315,7 +327,8 @@
         const particles = [];
 
         // Ultra-light count: 50 for disintegration, 12 for appearing
-        const count = mode === 'appear' ? 12 : 55;
+        const mobile = window.innerWidth <= 768;
+        const count = mode === 'appear' ? 12 : (mobile ? 45 : 90);
         const width = rect.width;
         const height = rect.height;
 
@@ -493,6 +506,42 @@
         }
     }
 
+    // --- SHARED SVG DUST DISPLACEMENT ---
+    let dustActive = 0;
+    let dustRaf = 0;
+    const dustAnims = new Set();
+    function dustTick(now) {
+        dustRaf = 0;
+        const map = document.getElementById('thanos-dust-map');
+        let maxScale = 0;
+        dustAnims.forEach(function (a) {
+            const k = Math.min(1, (now - a.start) / 700);
+            const v = 140 * (k * k * (3 - 2 * k));
+            if (v > maxScale) maxScale = v;
+            if (k >= 1) a.finished = true;
+        });
+        if (map) map.setAttribute('scale', String(maxScale.toFixed(1)));
+        if (dustAnims.size) dustRaf = requestAnimationFrame(dustTick);
+    }
+    function dustStart(el) {
+        const a = { start: performance.now(), el: el };
+        el._dustAnim = a;
+        dustAnims.add(a);
+        dustActive++;
+        if (!dustRaf) dustRaf = requestAnimationFrame(dustTick);
+    }
+    function dustEnd(el) {
+        const a = el._dustAnim;
+        if (!a) return;
+        el._dustAnim = null;
+        dustAnims.delete(a);
+        dustActive = Math.max(0, dustActive - 1);
+        if (dustActive === 0) {
+            const map = document.getElementById('thanos-dust-map');
+            if (map) map.setAttribute('scale', '0');
+        }
+    }
+
     // --- DISINTEGRATE AN INDIVIDUAL ELEMENT ---
     function disintegrateElement(element, options = {}) {
         if (!element || element._isDisintegrating || element._isDisintegrated) return;
@@ -504,19 +553,29 @@
             ThanosAudio.disintegrate();
         }
 
-        // Spawn ~55 particles (lightweight & fluid)
-        const particles = sampleElementParticles(element, 'disintegrate');
-        element._thanosParticles = particles;
-        activeParticles.push(...particles);
-        startRenderLoop();
+        const still = reduceMotionMQ.matches;
+        if (!still) {
+            const particles = sampleElementParticles(element, 'disintegrate');
+            element._thanosParticles = particles;
+            activeParticles.push(...particles);
+            startRenderLoop();
+        }
 
-        // GPU-composited fade and subtle drift
-        element.style.transition = 'transform 0.38s ease, opacity 0.38s ease, filter 0.38s ease';
-        element.style.transform = 'translate3d(4px, -3px, 0) scale(0.98)';
-        element.style.filter = 'blur(2px)';
+        // Realistic dust: SVG displacement + fade + drift
+        if (!still && document.getElementById('thanos-dust-map')) {
+            element.style.filter = 'url(#thanos-dust)';
+            dustStart(element);
+            element.style.transition = 'transform 0.7s cubic-bezier(0.7,0,0.84,0), opacity 0.7s cubic-bezier(0.7,0,0.84,0)';
+            element.style.transform = 'translate3d(24px, -12px, 0)';
+        } else {
+            element.style.transition = 'transform 0.38s ease, opacity 0.38s ease';
+            element.style.transform = 'translate3d(4px, -3px, 0) scale(0.98)';
+        }
         element.style.opacity = '0';
 
         setTimeout(() => {
+            dustEnd(element);
+            element.style.filter = '';
             element.style.visibility = 'hidden';
             element.style.pointerEvents = 'none';
             element.classList.add('thanos-vanished');
@@ -524,7 +583,7 @@
             element._isDisintegrated = true;
 
             if (options.onComplete) options.onComplete();
-        }, 400);
+        }, still ? 400 : 720);
     }
 
     // --- RESTORE AN ELEMENT (TIME STONE REVERSAL) ---
@@ -554,7 +613,8 @@
         element.style.pointerEvents = 'auto';
         element.style.transition = 'transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease, filter 0.3s ease';
         element.style.opacity = '1';
-        element.style.filter = 'none';
+        dustEnd(element);
+        element.style.filter = '';
         element.style.transform = 'translate3d(0, 0, 0) scale(1)';
 
         setTimeout(() => {
@@ -570,15 +630,11 @@
         element._hasMaterialized = true;
 
         setTimeout(() => {
-            // Sound effect
             ThanosAudio.appear();
-
-            // Silky GPU CSS entrance
-            element.classList.add('thanos-crystallizing');
             element.classList.add('thanos-materialized');
 
             // Only spawn stardust particles if the user is NOT actively scrolling (keeps scroll 100% 60fps)
-            if (!isUserScrolling) {
+            if (!isUserScrolling && isCinema() && !reduceMotionMQ.matches) {
                 initThanosCanvas();
                 const particles = sampleElementParticles(element, 'appear');
                 if (particles.length > 0) {
@@ -587,9 +643,6 @@
                 }
             }
 
-            setTimeout(() => {
-                element.classList.remove('thanos-crystallizing');
-            }, 500);
         }, delay);
     }
 
@@ -1008,6 +1061,26 @@
                 const cat = card.getAttribute('data-category');
                 const matches = (category === 'all' || cat.includes(category));
 
+                if (!isCinema() || reduceMotionMQ.matches) {
+                    if (card._isDisintegrated) {
+                        card._isDisintegrated = false;
+                        card.classList.remove('thanos-vanished');
+                    }
+                    card.style.transition = 'opacity 0.25s ease';
+                    card.style.filter = '';
+                    card.style.pointerEvents = '';
+                    card.style.visibility = '';
+                    card.style.transform = '';
+                    if (matches) {
+                        card.style.display = '';
+                        requestAnimationFrame(() => { card.style.opacity = '1'; });
+                    } else {
+                        card.style.opacity = '0';
+                        setTimeout(() => { if (card.style.opacity === '0') card.style.display = 'none'; }, 260);
+                    }
+                    return;
+                }
+
                 if (matches) {
                     if (card._isDisintegrated) {
                         restoreElement(card);
@@ -1047,6 +1120,7 @@
 
             snapBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
+                if (!isCinema()) return;
                 ThanosAudio.cardSnap();
                 disintegrateElement(card, { silent: true });
 
@@ -1064,57 +1138,6 @@
         });
     }
 
-    // --- THANOS SCROLL APPEARING OBSERVER (ULTRA LIGHTWEIGHT & LCP-OPTIMIZED) ---
-    function initThanosAppearingObserver() {
-        const viewportHeight = window.innerHeight || 800;
-        const targets = document.querySelectorAll('.glass-card, .section-header, .stat-pill');
-
-        const observerOptions = {
-            root: null,
-            rootMargin: '0px 0px -20px 0px',
-            threshold: 0.05
-        };
-
-        const appearObserver = new IntersectionObserver((entries, obs) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    const el = entry.target;
-                    obs.unobserve(el);
-
-                    // Clean staggered delay
-                    const parentGrid = el.closest('.cards-grid, .timeline-list, .stats-row');
-                    let delay = 0;
-                    if (parentGrid) {
-                        const idx = Array.from(parentGrid.children).indexOf(el);
-                        delay = Math.min((idx % 4) * 60, 180);
-                    }
-
-                    materializeElement(el, delay);
-                }
-            });
-        }, observerOptions);
-
-        targets.forEach(el => {
-            // Critical for Instant LCP & High Speed Index:
-            // Do NOT hide above-the-fold elements (profile card, stat cards) with opacity: 0!
-            if (el.id === 'profile' || el.classList.contains('profile-card') || el.classList.contains('stat-card')) {
-                el._hasMaterialized = true;
-                el.classList.add('thanos-materialized');
-                return;
-            }
-
-            const rect = el.getBoundingClientRect();
-            if (rect.top < viewportHeight * 0.92) {
-                el._hasMaterialized = true;
-                el.classList.add('thanos-materialized');
-                return;
-            }
-
-            el.classList.add('thanos-appear-target');
-            appearObserver.observe(el);
-        });
-    }
-
     // --- 3D PERSPECTIVE TILT (LIGHTWEIGHT RAF) ---
     function initCardPerspectiveTilt() {
         if ('ontouchstart' in window || navigator.maxTouchPoints > 0) return;
@@ -1124,6 +1147,7 @@
             let reqId = null;
 
             card.addEventListener('mousemove', (e) => {
+                if (!isCinema() || reduceMotionMQ.matches) return;
                 const rect = card.getBoundingClientRect();
                 const x = e.clientX - rect.left;
                 const y = e.clientY - rect.top;
@@ -1141,6 +1165,7 @@
             }, { passive: true });
 
             card.addEventListener('mouseleave', () => {
+                if (!isCinema()) return;
                 if (reqId) cancelAnimationFrame(reqId);
                 card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translate3d(0, 0, 0)';
             });
@@ -1154,10 +1179,10 @@
         const thanosBtn = document.getElementById('thanos-btn');
         if (thanosBtn) {
             thanosBtn.innerHTML = renderGauntletIconHTML();
-            thanosBtn.addEventListener('click', toggleThanosSnap);
+            thanosBtn.addEventListener('click', () => { if (isCinema()) toggleThanosSnap(); });
 
             thanosBtn.addEventListener('mouseenter', () => {
-                if (!thanosBtn.classList.contains('snapped')) {
+                if (isCinema() && !thanosBtn.classList.contains('snapped')) {
                     ThanosAudio.gauntletHum();
                 }
             });
@@ -1165,7 +1190,6 @@
 
         initThanosFiltering();
         initCardSnapTriggers();
-        initThanosAppearingObserver();
         initCardPerspectiveTilt();
     });
 
