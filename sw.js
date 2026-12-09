@@ -11,7 +11,7 @@
  * - Everything is self-hosted: no third-party origins are handled.
  */
 
-const VERSION = 'v5';
+const VERSION = 'v6';
 const CACHE_NAME = 'majn-portfolio-' + VERSION;
 
 const PRECACHE_ASSETS = [
@@ -32,6 +32,7 @@ const PRECACHE_ASSETS = [
   '/fonts/fa-brands-sub.woff2',
   '/pic.webp',
   '/site.webmanifest',
+  '/favicon.svg',
   '/favicon-32x32.png',
   '/apple-touch-icon.png',
   '/android-chrome-192x192.png'
