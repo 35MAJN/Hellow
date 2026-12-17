@@ -14,7 +14,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏐</text></svg>">
 <meta property="og:type" content="website">
 <meta property="og:title" content="VolleyPulse Analytics: free volleyball scouting app">
-<meta property="og:description" content="Log each rally in 3 taps, draw attack lines, live player stats, side-out %, momentum, coaching tips and match reports. Works offline. By MAJN35.">
+<meta property="og:description" content="Log each rally in 3 taps: who scored, who was blocked, who missed the reception. Live player stats, side-out %, momentum, coaching tips and match reports. Works offline. By MAJN35.">
 <meta property="og:url" content="https://majn35.ir/volleypulse/">
 <meta property="og:image" content="https://majn35.ir/volleypulse/poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -1286,6 +1286,28 @@ body.g-snack-on .g-fab.show { transform: translateY(calc(-1 * var(--g-snack-h, 7
 .g-line-txt { flex: 1; min-width: 0; }
 .g-line-status .g-link { display: inline-block; width: auto; flex: none; white-space: nowrap; padding-inline: 10px; }
 
+/* Rally details: optional linked players */
+.g-sub { margin: -4px 0 12px; font-size: 13px; color: var(--text-muted); }
+.g-extras { display: grid; gap: 14px; margin: 4px 0 16px; }
+.g-extra-lbl { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; font-weight: 800; color: var(--text-main); margin-bottom: 8px; }
+.g-teamtag.sm { font-size: 11px; padding: 2px 8px; margin: 0; }
+.g-pchips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 6px; scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.g-pchip { flex: none; scroll-snap-align: start; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 14px 0 8px; padding-inline: 8px 14px;
+  border-radius: 999px; border: 1.5px solid var(--border-light); background: var(--bg-card); color: var(--text-main); font: 700 13px/1 inherit; font-family: inherit; cursor: pointer;
+  transition: transform .15s var(--g-ease, ease), background .2s, border-color .2s, color .2s; }
+.g-pchip:active { transform: scale(.94); }
+.g-pnum { display: grid; place-items: center; min-width: 32px; height: 32px; border-radius: 50%; font-weight: 900; font-size: 14px; }
+.g-pchip.t1 .g-pnum { background: var(--t1-bg); color: var(--t1); }
+.g-pchip.t2 .g-pnum { background: var(--t2-bg); color: var(--t2); }
+.g-pnm { max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.g-ptag { font-size: 10px; font-weight: 900; padding: 2px 5px; border-radius: 4px; background: var(--yellow-bg); color: var(--yellow-txt); }
+.g-pchip.t1.active { background: var(--t1); border-color: var(--t1); color: #fff; }
+.g-pchip.t2.active { background: var(--t2); border-color: var(--t2); color: #fff; }
+.g-pchip.active .g-pnum { background: rgba(255,255,255,.25); color: #fff; }
+@media (hover: hover) { .g-pchip:hover { border-color: var(--t1-border); } }
+
+@media (min-width: 700px) { .g-pchips { flex-wrap: wrap; overflow: visible; } }
+
 /* Insights view */
 .ins-root { max-width: 1280px; margin: 0 auto; padding-bottom: calc(24px + var(--bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px)); color: var(--text-main); }
 .ins-root * { box-sizing: border-box; }
@@ -2319,7 +2341,7 @@ const I18N = {
     srv_Ace: 'Ace', srv_InPlay: 'In Play', srv_Err: 'Service Error',
     rec_3: '3 - Perfect', rec_2: '2 - Good', rec_1: '1 - Poor', rec_0: '0 - Error',
     set_Perf: 'Perfect Set', set_Good: 'Good Set', set_Err: 'Set Error',
-    blk_Kill: 'Stuff Block (Pt)', blk_Touch: 'Block Touch', blk_Err: 'Block Error',
+    blk_Kill: 'Stuff Block (Pt)', blk_Touch: 'Block Touch', blk_Err: 'Block Error', blk_Assist: 'Block Assist',
     dig_3: '3 - Perfect Dig', dig_2: '2 - Good Dig', dig_1: '1 - Up / Scramble', dig_0: '0 - Error',
     err_Srv: 'Service Error', err_Atk: 'Attack Error', err_Rec: 'Reception Error',
     err_Net: 'Net Violation', err_Oth: 'Other Error',
@@ -2408,7 +2430,7 @@ const I18N = {
     srv_Ace: 'ایس (امتیاز)', srv_InPlay: 'در جریان بازی', srv_Err: 'خطای سرویس',
     rec_3: '۳ - عالی', rec_2: '۲ - خوب', rec_1: '۱ - ضعیف', rec_0: '۰ - خطا',
     set_Perf: 'پاس عالی', set_Good: 'پاس خوب', set_Err: 'خطای پاس',
-    blk_Kill: 'دفاع امتیازی', blk_Touch: 'تاچ دفاع', blk_Err: 'خطای دفاع',
+    blk_Kill: 'دفاع امتیازی', blk_Touch: 'تاچ دفاع', blk_Err: 'خطای دفاع', blk_Assist: 'کمک در دفاع',
     dig_3: '۳ - توپ‌گیری عالی', dig_2: '۲ - خوب', dig_1: '۱ - ناقص', dig_0: '۰ - خطا',
     err_Srv: 'خطای سرویس', err_Atk: 'خطای اسپک', err_Rec: 'خطای دریافت',
     err_Net: 'خطای تور', err_Oth: 'سایر خطاها',
@@ -2612,7 +2634,7 @@ function tOutcome(out) {
     'Perfect': 'set_Perf', 'Good': 'set_Good', 'Set Error': 'set_Err',
     'Stuff Block (Point)': 'blk_Kill', 'Block Touch': 'blk_Touch', 'Block Error': 'blk_Err',
     '3 Perfect Dig': 'dig_3', '2 Good Dig': 'dig_2', '1 Scramble': 'dig_1', '0 Dig Error': 'dig_0',
-    'Point': 'out_Point', 'Attack Error': 'err_Atk', 'Reception Error': 'err_Rec', 'Net Violation': 'err_Net', 'Other Error': 'err_Oth'
+    'Point': 'out_Point', 'Block Assist': 'blk_Assist', 'Attack Error': 'err_Atk', 'Reception Error': 'err_Rec', 'Net Violation': 'err_Net', 'Other Error': 'err_Oth'
   };
   return map[out] ? t(map[out]) : (out || '');
 }
@@ -3742,7 +3764,7 @@ function recordEvent(payload, opts) {
   const set = state.currentSet;
   const servingBefore = state.servingTeam;
   let pointWinner = null;
-  if (state.ui.autoScore || opts.forceScore) {
+  if (!opts.noPoint && (state.ui.autoScore || opts.forceScore)) {
     if (POINT_WIN_OUTCOMES.includes(payload.outcome)) pointWinner = team;
     else if (POINT_LOSS_OUTCOMES.includes(payload.outcome)) pointWinner = otherTeam(team);
   }
@@ -3762,8 +3784,11 @@ function recordEvent(payload, opts) {
     pointWinner,
     scoreSnapshot: `${state.sets[set].t1}-${state.sets[set].t2}`
   }, payload);
+  if (opts.rallyId) ev.rallyId = opts.rallyId;
+  if (opts.noPoint) ev.linked = true; // stat-only event attached to a rally (never scores)
 
   state.events.push(ev);
+  if (opts.batch) return ev; // recordRally() saves, renders and fires hooks once
   saveState();
   renderAll();
   if (!opts.silent) showToast(`${t('t_eventLogged')}: ${tOutcome(ev.outcome)}`);
@@ -3771,6 +3796,29 @@ function recordEvent(payload, opts) {
   const nowWon = getSetWinner(set);
   if (!wasWon && nowWon) VP.safe(VP.onSetWon, set, nowWon);
   return ev;
+}
+
+/**
+ * Record one rally: a primary event (may score) plus linked stat-only events
+ * (e.g. the blocked attacker, the receiver who conceded an ace). Never double-scores.
+ * primary/extras: recordEvent payloads (with playerId or playerId:null + team).
+ * Returns { ev, extras }.
+ */
+function recordRally(primary, extras, opts) {
+  opts = opts || {};
+  const rallyId = uid('r');
+  const set = state.currentSet;
+  const wasWon = getSetWinner(set);
+  const ev = recordEvent(primary, { batch: true, rallyId, forceScore: opts.forceScore });
+  if (!ev) return null;
+  const linked = (extras || []).map(x => recordEvent(x, { batch: true, rallyId, noPoint: true })).filter(Boolean);
+  saveState();
+  renderAll();
+  if (!opts.silent) showToast(`${t('t_eventLogged')}: ${tOutcome(ev.outcome)}`);
+  VP.safe(VP.onEvent, ev);
+  const nowWon = getSetWinner(set);
+  if (!wasWon && nowWon) VP.safe(VP.onSetWon, set, nowWon);
+  return { ev, extras: linked };
 }
 
 function revertEventPoint(ev) {
@@ -3785,9 +3833,14 @@ function undoLastEvent() {
     showToast(t('t_nothingUndo'));
     return;
   }
-  const ev = state.events.pop();
-  revertEventPoint(ev);
-  if (state.ui.selectedEventId === ev.id) state.ui.selectedEventId = null;
+  const last = state.events[state.events.length - 1];
+  // Undo removes the whole rally (primary + linked events) at once.
+  const group = last.rallyId ? state.events.filter(e => e.rallyId === last.rallyId) : [last];
+  group.forEach(ev => {
+    revertEventPoint(ev);
+    if (state.ui.selectedEventId === ev.id) state.ui.selectedEventId = null;
+  });
+  state.events = state.events.filter(e => !group.includes(e));
   saveState();
   renderAll();
   showToast(t('t_undone'));
@@ -3959,7 +4012,7 @@ function renderTimeline() {
       <div class="ev-item ${ev.team}">
         <div style="min-width:0;flex:1;">
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:4px;">
-            <strong class="bidi-iso" dir="auto">${p ? '#' + p.number + ' ' + escapeHtml(p.name) : escapeHtml(getTeamName(ev.team))}</strong>
+            ${ev.linked ? '<span style="color:var(--text-dim);">↳</span>' : ''}<strong class="bidi-iso" dir="auto">${p ? '#' + p.number + ' ' + escapeHtml(p.name) : escapeHtml(getTeamName(ev.team))}</strong>
             <span style="color:var(--text-muted);">• ${tEventType(ev.type)}</span>
             ${ev.direction ? `<span style="color:var(--t1);">(${tDir(ev.direction)})</span>` : ''}
           </div>
@@ -4633,6 +4686,12 @@ Object.assign(I18N.en, {
   g_q_winner: 'Who won the point?', g_noPoint: 'No point: just record an action',
   g_q_how: 'How did {team} win it?', g_q_err: 'What error?',
   g_q_scorer: 'Who scored?', g_q_errer: 'Who made the error?', g_q_actor: 'Which player?',
+  g_q_attacker: 'Who attacked?', g_q_blocker: 'Who blocked?', g_q_server: 'Who served?', g_q_receiver: 'Who missed the reception?',
+  g_q_details: 'Rally details (optional)', g_details_hint: 'Add any of these, or just tap Save.',
+  g_x_setter: 'Who set it? (assist)', g_x_blktouch: 'Touched the block', g_x_digfail: 'Couldn’t dig it',
+  g_x_recfail: 'Missed the reception', g_x_blocked: 'Who was blocked?', g_x_blkassist: 'Block partner (assist)', g_x_server: 'Who served?',
+  g_s_setter: 'assist', g_s_blktouch: 'block touch', g_s_digfail: 'missed dig', g_s_recfail: 'missed reception',
+  g_s_blocked: 'blocked', g_s_blkassist: 'block assist', g_s_server: 'serve',
   g_q_team: 'Which team?', g_q_act: 'What did {who} do?',
   g_q_dir: 'Which direction? (optional)', g_q_zone: 'Which zone did it land in? (optional)',
   g_q_out: 'Where did the attack go? (optional)',
@@ -4665,6 +4724,12 @@ Object.assign(I18N.fa, {
   g_q_winner: 'امتیاز را چه تیمی گرفت؟', g_noPoint: 'بدون امتیاز: فقط ثبت یک عملکرد',
   g_q_how: '{team} چطور امتیاز گرفت؟', g_q_err: 'چه خطایی بود؟',
   g_q_scorer: 'چه کسی امتیاز را گرفت؟', g_q_errer: 'چه کسی خطا کرد؟', g_q_actor: 'کدام بازیکن؟',
+  g_q_attacker: 'چه کسی اسپک زد؟', g_q_blocker: 'چه کسی بلوک کرد؟', g_q_server: 'چه کسی سرویس زد؟', g_q_receiver: 'دریافت را چه کسی از دست داد؟',
+  g_q_details: 'جزئیات رالی (اختیاری)', g_details_hint: 'هر کدام را خواستید اضافه کنید، یا فقط «ذخیره» را بزنید.',
+  g_x_setter: 'پاسور چه کسی بود؟ (پاس گل)', g_x_blktouch: 'تاچ بلوک توسط', g_x_digfail: 'چه کسی نتوانست توپ را بگیرد؟',
+  g_x_recfail: 'دریافت را چه کسی از دست داد؟', g_x_blocked: 'اسپک چه کسی بلوک شد؟', g_x_blkassist: 'همراه در بلوک (کمک)', g_x_server: 'سرویس را چه کسی زد؟',
+  g_s_setter: 'پاس گل', g_s_blktouch: 'تاچ بلوک', g_s_digfail: 'از دست دادن توپ‌گیری', g_s_recfail: 'از دست دادن دریافت',
+  g_s_blocked: 'بلوک‌شده', g_s_blkassist: 'کمک بلوک', g_s_server: 'سرویس‌زن',
   g_q_team: 'کدام تیم؟', g_q_act: '{who} چه کرد؟',
   g_q_dir: 'جهت ضربه؟ (اختیاری)', g_q_zone: 'توپ در کدام منطقه فرود آمد؟ (اختیاری)',
   g_q_out: 'توپ اسپک کجا رفت؟ (اختیاری)',
@@ -4738,11 +4803,34 @@ Object.assign(I18N.fa, {
     { key: 'g_a_cont', p: { type: 'attack', outcome: 'Continuation' } },
     { key: 'g_a_def', p: { type: 'attack', outcome: 'Dig / Defended' } }
   ];
+  // Optional linked players per rally type. side: 'win' = point winner's team, 'lose' = the other team.
+  // Each becomes a stat-only event linked to the rally (never scores).
+  const EXTRAS = {
+    kill: [
+      { id: 'setter', side: 'win', key: 'g_x_setter', s: 'g_s_setter', prefer: ['S'], p: { type: 'setting', outcome: 'Perfect' } },
+      { id: 'blktouch', noL: true, side: 'lose', key: 'g_x_blktouch', s: 'g_s_blktouch', prefer: ['MB', 'OPP', 'OH'], p: { type: 'blocking', outcome: 'Block Touch' } },
+      { id: 'digfail', side: 'lose', key: 'g_x_digfail', s: 'g_s_digfail', prefer: ['L', 'OH', 'S'], p: { type: 'defense', quality: 0, outcome: '0 Dig Error' } }
+    ],
+    ace: [
+      { id: 'recfail', side: 'lose', key: 'g_x_recfail', s: 'g_s_recfail', prefer: ['L', 'OH'], p: { type: 'reception', quality: 0, outcome: '0 Error' } }
+    ],
+    block: [
+      { id: 'blocked', noL: true, side: 'lose', key: 'g_x_blocked', s: 'g_s_blocked', prefer: ['OH', 'OPP', 'MB'], p: { type: 'attack', outcome: 'Blocked' } },
+      { id: 'blkassist', noL: true, side: 'win', key: 'g_x_blkassist', s: 'g_s_blkassist', prefer: ['MB', 'OPP', 'OH'], p: { type: 'blocking', outcome: 'Block Assist' } }
+    ],
+    'error:rec': [
+      { id: 'server', side: 'win', key: 'g_x_server', s: 'g_s_server', prefer: [], p: { type: 'serve', outcome: 'Ace' } }
+    ]
+  };
+  const extrasFor = () => (W.how === 'error' ? EXTRAS['error:' + W.err] : EXTRAS[W.how]) || [];
+  const hasLine = () => W.how === 'kill' || W.how === 'ace' || (W.how === 'error' && W.err === 'out');
+  const needsDetail = () => W.mode !== 'action' && (hasLine() || extrasFor().length > 0);
+
   let W = null;      // wizard state
   let lastFocus = null;
   let busy = false;
 
-  function newW() { return { mode: 'point', team: null, how: null, err: null, who: undefined, playerId: undefined, stack: ['winner'], label: '', line: null }; }
+  function newW() { return { mode: 'point', team: null, how: null, err: null, who: undefined, playerId: undefined, stack: ['winner'], label: '', line: null, detail: null, extras: {} }; }
 
   function whoTeam() {
     if (W.mode === 'action') return W.team;
@@ -4750,9 +4838,8 @@ Object.assign(I18N.fa, {
   }
   function totalSteps() {
     if (W.mode === 'action') return 4;
-    if (W.how === 'block') return 3;
-    if (W.how === 'error' && W.err === 'out') return 5;
-    return 4;
+    if (W.how === 'error') return needsDetail() ? 5 : 4;
+    return W.how ? (needsDetail() ? 4 : 3) : 4;
   }
   const cur = () => W.stack[W.stack.length - 1];
 
@@ -4785,25 +4872,39 @@ Object.assign(I18N.fa, {
       const st = players.filter(p => p.starter), bn = players.filter(p => !p.starter);
       const btn = (p) => card(`data-a="who" data-v="${p.id}"`,
         `<span class="g-num">${esc(p.number)}</span><span class="g-pname" dir="auto">${esc(p.name)}</span>${p.captain ? '<span class="g-cap">C</span>' : ''}`, 'g-jersey ' + tm);
-      const title = W.mode === 'action' ? t('g_q_actor') : (W.how === 'error' ? t('g_q_errer') : t('g_q_scorer'));
+      const title = W.mode === 'action' ? t('g_q_actor')
+        : W.how === 'error' ? (W.err === 'rec' ? t('g_q_receiver') : W.err === 'serve' ? t('g_q_server') : t('g_q_errer'))
+        : W.how === 'block' ? t('g_q_blocker') : W.how === 'ace' ? t('g_q_server') : W.how === 'kill' ? t('g_q_attacker') : t('g_q_scorer');
       return `<div class="g-teamtag ${tm}" dir="auto">${esc(getTeamName(tm))}</div><h2 class="g-title">${title}</h2>
         <div class="g-grid g-grid-jersey">${st.map(btn).join('')}</div>
         ${bn.length ? `<div class="g-divider"><span>${t('g_bench')}</span></div><div class="g-grid g-grid-jersey">${bn.map(btn).join('')}</div>` : ''}
         <button type="button" class="g-link" data-a="skipwho">${t('g_dontKnow')}</button>`;
     }
     if (step === 'detail') {
-      const isErr = W.how === 'error';
-      const chips = isErr ? '' : W.how === 'kill'
+      const line = hasLine();
+      const chips = W.how === 'kill'
         ? ATTACK_DIRS.filter(d => d.id !== 'Other').map(d => `<button type="button" class="g-chip" data-a="detail" data-v="${esc(d.id)}">${t(d.key)}</button>`).join('')
-        : [1, 2, 3, 4, 5, 6].map(z => `<button type="button" class="g-chip g-chip-z" data-a="detail" data-v="${z}">Z${fmtN(z)}</button>`).join('');
-      const title = isErr ? t('g_q_out') : W.how === 'kill' ? t('g_q_dir') : t('g_q_zone');
-      return `<h2 class="g-title">${title}</h2>
-        <div class="g-line-wrap">
+        : W.how === 'ace' ? [1, 2, 3, 4, 5, 6].map(z => `<button type="button" class="g-chip g-chip-z" data-a="detail" data-v="${z}">Z${fmtN(z)}</button>`).join('') : '';
+      const title = W.how === 'error' && W.err === 'out' ? t('g_q_out') : t('g_q_details');
+      const lineHtml = line ? `<div class="g-line-wrap">
           <div class="g-line-hint">${W.how === 'ace' ? t('g_drawSrv') : t('g_drawAtk')}</div>
           <div class="g-mini-court"><svg class="g-mini-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg></div>
           <div class="g-line-status" hidden><span class="g-line-txt"></span><button type="button" class="g-link g-line-clear">${t('g_clearLine')}</button></div>
         </div>
-        ${chips ? `<div class="g-chips">${chips}</div>` : ''}
+        ${chips ? `<div class="g-chips">${chips}</div>` : ''}` : '';
+      const extrasHtml = extrasFor().map(r => {
+        const tm = r.side === 'win' ? W.team : other(W.team);
+        const rank = (p) => { const a = r.prefer.indexOf(p.position), b = r.prefer.indexOf(p.secondaryPosition || '');
+          const i = Math.min(a < 0 ? 99 : a, b < 0 ? 99 : b + 0.5); return i * 10 + (p.starter ? 0 : 5); };
+        const list = (state.rosters[tm] || []).filter(p => p.id !== W.playerId && !(r.noL && p.position === 'L'))
+          .slice().sort((a, b) => rank(a) - rank(b) || a.number - b.number);
+        const sel = W.extras[r.id];
+        return `<div class="g-extra"><div class="g-extra-lbl"><span>${t(r.key)}</span><span class="g-teamtag sm ${tm}" dir="auto">${esc(getTeamName(tm))}</span></div>
+          <div class="g-pchips">${list.map(p => `<button type="button" class="g-pchip ${tm}${sel === p.id ? ' active' : ''}" data-a="xp" data-v="${r.id}|${p.id}" aria-pressed="${sel === p.id}">
+            <span class="g-pnum">${esc(p.number)}</span><span class="g-pnm" dir="auto">${esc(p.name)}</span>${p.position === 'L' ? '<span class="g-ptag">L</span>' : ''}</button>`).join('')}</div></div>`;
+      }).join('');
+      return `<h2 class="g-title">${title}</h2>${extrasHtml && !line ? `<p class="g-sub">${t('g_details_hint')}</p>` : ''}
+        ${lineHtml}${extrasHtml ? `<div class="g-extras">${extrasHtml}</div>` : ''}
         <button type="button" class="g-primary" data-a="save">${t('g_save')}</button>`;
     }
     if (step === 'act') {
@@ -4848,7 +4949,7 @@ Object.assign(I18N.fa, {
     root.querySelector('.g-back').style.visibility = W.stack.length > 1 ? 'visible' : 'hidden';
     // key hints
     pane.querySelectorAll('.g-card, .g-chip').forEach((b, i) => { if (i < 9) b.setAttribute('data-k', i + 1); });
-    if (step === 'detail') setupMiniCourt(pane);
+    if (step === 'detail') { if (hasLine()) setupMiniCourt(pane); syncDetailChips(pane); }
   }
 
   function ensureWizard() {
@@ -4915,7 +5016,7 @@ Object.assign(I18N.fa, {
     if (W.stack.length <= 1) return closeWizard();
     const left = W.stack.pop();
     if (left === 'who') { W.playerId = undefined; }
-    if (left === 'detail') { W.line = null; }
+    if (left === 'detail') { W.line = null; W.detail = null; W.extras = {}; }
     renderStep('back');
   }
 
@@ -4938,15 +5039,36 @@ Object.assign(I18N.fa, {
       return afterWho();
     }
     if (a === 'skipwho') { W.playerId = null; W.who = 'team'; return afterWho(); }
-    if (a === 'detail') return save(v);
+    if (a === 'detail') {  // direction / zone chip: toggle (Save records it)
+      W.detail = W.detail === v ? null : v;
+      return syncDetailChips();
+    }
+    if (a === 'xp') {      // optional linked player: toggle
+      const [role, pid] = v.split('|');
+      W.extras[role] = W.extras[role] === pid ? undefined : pid;
+      const pane = document.querySelector('#gWizard .g-pane:not([data-leaving])');
+      if (pane) pane.querySelectorAll(`.g-pchip[data-v^="${role}|"]`).forEach(b => {
+        const on = b.dataset.v === v && W.extras[role] === pid;
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', on);
+      });
+      return;
+    }
     if (a === 'save') return save(null);
     if (a === 'act') return save(Number(v));
   }
   function afterWho() {
     if (W.mode === 'action') return go('act');
-    if (W.how === 'kill' || W.how === 'ace') return go('detail');
-    if (W.how === 'error' && W.err === 'out') return go('detail');
+    if (needsDetail()) return go('detail');
     save(null);
+  }
+
+  // Highlight the chosen direction/zone chip: manual pick wins, else the one detected from the line.
+  function syncDetailChips(pane) {
+    pane = pane || document.querySelector('#gWizard .g-pane:not([data-leaving])');
+    if (!pane || !W) return;
+    let v = W.detail;
+    if (!v && W.line) v = W.how === 'ace' ? zoneOf(W.line.end).slice(1) : autoDetectDirection(W.line.start, W.line.end);
+    pane.querySelectorAll('.g-chip[data-a="detail"]').forEach(c => c.classList.toggle('active', c.dataset.v === String(v)));
   }
 
   /* ---------------- optional attack / serve line ---------------- */
@@ -4978,20 +5100,18 @@ Object.assign(I18N.fa, {
 
     const status = pane.querySelector('.g-line-status');
     const showStatus = () => {
-      pane.querySelectorAll('.g-chip.active').forEach(c => c.classList.remove('active'));
-      if (!W || !W.line) { status.hidden = true; return; }
+      if (!W || !W.line) { status.hidden = true; syncDetailChips(pane); return; }
       let txt = '';
       if (W.how === 'ace') {
         const z = zoneOf(W.line.end);
         txt = t('g_zoneDrawn') + ' <b>' + z + '</b>';
-        const chip = pane.querySelector(`.g-chip[data-v="${z.slice(1)}"]`); if (chip) chip.classList.add('active');
       } else {
         const d = autoDetectDirection(W.line.start, W.line.end);
         txt = t('g_lineDrawn') + ' <b>' + esc(tDir(d)) + '</b>';
-        const chip = pane.querySelector(`.g-chip[data-v="${d}"]`); if (chip) chip.classList.add('active');
       }
       pane.querySelector('.g-line-txt').innerHTML = txt;
       status.hidden = false;
+      syncDetailChips(pane);
     };
     const hint = pane.querySelector('.g-line-hint');
     const setLine = (a, b) => {
@@ -5030,6 +5150,7 @@ Object.assign(I18N.fa, {
 
   /* ---------------- saving ---------------- */
   function buildPayload(detail) {
+    if (W.mode !== 'action' && detail == null) detail = W.detail;
     const tm = whoTeam();
     const base = { team: tm, playerId: W.playerId === undefined ? null : W.playerId };
     let p, label;
@@ -5060,13 +5181,20 @@ Object.assign(I18N.fa, {
   function save(detail) {
     if (!W || busy) return;
     const { payload, label } = buildPayload(detail);
+    const extras = W.mode === 'action' ? [] : extrasFor().filter(r => W.extras[r.id]).map(r => {
+      const ex = Object.assign({ playerId: W.extras[r.id] }, r.p);
+      if (r.id === 'server' && W.line) ex.targetZone = zoneOf(W.line.end);
+      return { ex, s: t(r.s), pid: W.extras[r.id] };
+    });
     busy = true;
     closeWizard();
     const delay = reduceMotion() ? 0 : 230;
     setTimeout(() => {
       busy = false;
-      const ev = recordEvent(payload, { silent: true });
-      if (ev) showSnack(ev, label);
+      const res = recordRally(payload, extras.map(x => x.ex), { silent: true });
+      if (!res) return;
+      const extraTxt = extras.map(x => { const p = getPlayer(x.pid); return p ? `#${p.number} ${p.name} (${x.s})` : ''; }).filter(Boolean).join(', ');
+      showSnack(res.ev, label + (extraTxt ? ' + ' + extraTxt : ''));
     }, delay);
   }
 
