@@ -245,7 +245,15 @@
             background: var(--liquid-bg); border: 1px solid var(--liquid-border);
             color: var(--text-muted); cursor: pointer; text-decoration: none;
         }
-        .btn-cv-pill {
+.vp-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+        .vp-btn {
+            display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border-radius: 999px;
+            background: var(--liquid-bg); border: 1px solid var(--liquid-border); color: var(--text-main);
+            font-size: 0.8rem; font-weight: 700; text-decoration: none; transition: transform .15s ease, border-color .15s ease;
+        }
+        .vp-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+        .vp-btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+                .btn-cv-pill {
             display: inline-flex; align-items: center; gap: 7px; height: 38px;
             padding: 0 14px; border-radius: 999px;
             background: var(--liquid-bg); border: 1px solid var(--liquid-border);
@@ -954,6 +962,27 @@
             </div>
 
             <div class="cards-grid">
+                <!-- VolleyPulse Analytics (web app) -->
+                <div class="glass-card reveal vp-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+                    <div>
+                        <div class="card-meta" style="color: var(--accent); margin-bottom: 6px;" data-t="proj-vp-meta">
+                            Web App · Sports Analytics · Offline PWA · EN / FA
+                        </div>
+                        <h3 class="card-title"><span aria-hidden="true">🏐</span> <span data-t="proj-vp-title">VolleyPulse Analytics</span></h3>
+                        <p class="card-description" data-t="proj-vp-desc">
+                            A free volleyball scouting app for iPad, phone and laptop. Log each rally in 3 taps, draw attacks on the court, and get live player stats, side-out %, momentum, coaching tips and a printable match report. Works offline as a single file.
+                        </p>
+                    </div>
+                    <div class="vp-actions">
+                        <a class="vp-btn vp-btn-primary" href="/volleypulse/" target="_blank" rel="noopener"><span data-t="proj-vp-open">Open the app</span> ↗</a>
+                        <a class="vp-btn" href="/volleypulse/VolleyPulse-Tutorial-EN.mp4" target="_blank" rel="noopener">▶ <span data-t="proj-vp-video-en">Video tutorial (EN)</span></a>
+                        <a class="vp-btn" href="/volleypulse/VolleyPulse-Tutorial-FA.mp4" target="_blank" rel="noopener" lang="fa">▶ آموزش ویدیویی (فارسی)</a>
+                    </div>
+                    <div style="margin-top: 14px; font-size: 0.8rem; color: var(--text-dim);" data-t="proj-vp-foot">
+                        2026 · HTML, CSS, JavaScript, SVG charts
+                    </div>
+                </div>
+
                 <!-- Syntax Voice Assistant -->
                 <div class="glass-card reveal" style="display: flex; flex-direction: column; justify-content: space-between;">
                     <div>

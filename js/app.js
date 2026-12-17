@@ -238,6 +238,12 @@ const translations = {
         "exp-6-b3": "Tenshi-bot Project: Built multi-threaded GUI and Telegram automated bots for supply chain inventory management.",
 
         // Projects
+        "proj-vp-title": "VolleyPulse Analytics",
+        "proj-vp-meta": "Web App · Sports Analytics · Offline PWA · EN / FA",
+        "proj-vp-desc": "A free volleyball scouting app for iPad, phone and laptop. Log each rally in 3 taps, draw attacks on the court, and get live player stats, side-out %, momentum, coaching tips and a printable match report. Works offline as a single file.",
+        "proj-vp-open": "Open the app",
+        "proj-vp-video-en": "Video tutorial (EN)",
+        "proj-vp-foot": "2026 · HTML, CSS, JavaScript, SVG charts",
         "proj-1-title": "Smart Home Voice Assistant 'Syntax'",
         "proj-1-meta": "Deep RNN · SpeechRecognition · TensorFlow · PyQt",
         "proj-1-desc": "Trained a Deep RNN to activate when the wake word 'Syntax' is spoken, achieving 99.59% validation accuracy and 0.058 validation loss. Designed full Windows desktop application to listen to and execute Persian voice automation commands.",
@@ -515,6 +521,12 @@ const translations = {
         "exp-6-b3": "پروژه تنشی‌بات: توسعه ربات‌های تلگرام چندنخی و رابط کاربری جهت اتوماسیون مدیریت انبار و زنجیره تامین.",
 
         // Projects
+        "proj-vp-title": "ولی‌پالس آنالیتیکس",
+        "proj-vp-meta": "اپلیکیشن وب · آنالیز ورزشی · آفلاین · فارسی / انگلیسی",
+        "proj-vp-desc": "اپلیکیشن رایگان آنالیز مسابقات والیبال برای آیپد، گوشی و لپ‌تاپ. هر رالی را با سه لمس ثبت کنید، مسیر حمله‌ها را روی زمین بکشید و آمار لحظه‌ای بازیکنان، درصد ساید‌اوت، مومنتوم، توصیه‌های مربیگری و گزارش قابل چاپ مسابقه را ببینید. بدون اینترنت و در قالب فقط یک فایل.",
+        "proj-vp-open": "باز کردن اپلیکیشن",
+        "proj-vp-video-en": "آموزش ویدیویی (انگلیسی)",
+        "proj-vp-foot": "۱۴۰۵ · HTML، CSS، JavaScript، نمودارهای SVG",
         "proj-1-title": "دستیار صوتی هوشمند خانه 'Syntax'",
         "proj-1-meta": "RNN عمیق · SpeechRecognition · تنسورفلو · PyQt",
         "proj-1-desc": "آموزش مدل RNN عمیق برای بیدارباش با کلمه 'Syntax' با دقت ولیدیشن ۹۹.۵۹٪ و خطای ۰.۰۵۸. طراحی اپلیکیشن ویندوز برای شنیدن و اجرای دستورات صوتی فارسی.",

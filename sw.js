@@ -68,6 +68,8 @@ self.addEventListener('fetch', (event) => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Videos stream with byte-range requests: let the browser handle them directly.
+  if (/\.(mp4|webm|mov)$/i.test(url.pathname)) return;
 
   if (request.mode === 'navigate') {
     // Cache key ignores query (?theme=, ?style=) so every entry URL shares one shell.
