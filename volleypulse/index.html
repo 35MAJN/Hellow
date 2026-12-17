@@ -1307,6 +1307,10 @@ body.g-snack-on .g-fab.show { transform: translateY(calc(-1 * var(--g-snack-h, 7
 @media (hover: hover) { .g-pchip:hover { border-color: var(--t1-border); } }
 
 @media (min-width: 700px) { .g-pchips { flex-wrap: wrap; overflow: visible; } }
+/* chip group labels in the rally-details step */
+.g-chips-lbl { margin: 14px 2px 8px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
+.g-line-wrap + .g-chips-lbl { margin-top: 10px; }
+.g-pane > .g-teamtag + .g-title { margin-top: 6px; }
 
 /* Insights view */
 .ins-root { max-width: 1280px; margin: 0 auto; padding-bottom: calc(24px + var(--bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px)); color: var(--text-main); }
@@ -4703,6 +4707,12 @@ Object.assign(I18N.en, {
   g_kill: 'Attack kill', g_ace: 'Ace', g_block: 'Block', g_oppErr: 'Opponent error',
   g_e_serve: 'Service error', g_e_out: 'Attack out', g_e_net: 'Attack into net',
   g_e_viol: 'Net / touch violation', g_e_rec: 'Reception error', g_e_other: 'Other',
+  g_e_set: 'Setting error', g_e_blk: 'Block error', g_e_dig: 'Dig error',
+  g_drawBlk: 'Optional: drag from the block at the net to where the ball landed.',
+  g_tapSpot: 'Optional: tap the court where it happened.',
+  g_blkDrawn: 'Block path saved. Ball landed in:', g_spotDrawn: 'Spot saved. Zone:',
+  g_c_dir: 'Direction', g_c_zone: 'Target zone', g_c_target: 'Set to',
+  g_tg_Outside: 'Outside', g_tg_Opposite: 'Opposite', g_tg_Middle: 'Middle', g_tg_Pipe: 'Pipe (back row)',
   g_a_serve: 'Serve in play', g_a_rec3: 'Reception 3 (perfect)', g_a_rec2: 'Reception 2 (good)', g_a_rec1: 'Reception 1 (poor)',
   g_a_setP: 'Set perfect', g_a_setG: 'Set good', g_a_dig3: 'Dig 3 (perfect)', g_a_dig2: 'Dig 2 (good)', g_a_dig1: 'Dig 1 (scramble)',
   g_a_touch: 'Block touch', g_a_cont: 'Attack continues', g_a_def: 'Attack defended',
@@ -4741,6 +4751,12 @@ Object.assign(I18N.fa, {
   g_kill: 'اسپک امتیازی', g_ace: 'ایس (سرویس مستقیم)', g_block: 'بلوک', g_oppErr: 'خطای حریف',
   g_e_serve: 'خطای سرویس', g_e_out: 'اسپک اوت', g_e_net: 'اسپک به تور', g_e_viol: 'خطای تور / لمس',
   g_e_rec: 'خطای دریافت', g_e_other: 'سایر',
+  g_e_set: 'خطای پاس', g_e_blk: 'خطای بلوک', g_e_dig: 'خطای توپ‌گیری',
+  g_drawBlk: 'اختیاری: از جای بلوک کنار تور تا جای فرود توپ بکشید.',
+  g_tapSpot: 'اختیاری: جایی از زمین را که این اتفاق افتاد لمس کنید.',
+  g_blkDrawn: 'مسیر بلوک ثبت شد. منطقه فرود توپ:', g_spotDrawn: 'محل ثبت شد. منطقه:',
+  g_c_dir: 'جهت', g_c_zone: 'منطقه هدف', g_c_target: 'پاس به',
+  g_tg_Outside: 'قدرتی', g_tg_Opposite: 'قطر', g_tg_Middle: 'وسط', g_tg_Pipe: 'پایپ (خط عقب)',
   g_a_serve: 'سرویس داخل زمین', g_a_rec3: 'دریافت ۳ (عالی)', g_a_rec2: 'دریافت ۲ (خوب)', g_a_rec1: 'دریافت ۱ (ضعیف)',
   g_a_setP: 'پاس عالی', g_a_setG: 'پاس خوب', g_a_dig3: 'دیگ ۳ (عالی)', g_a_dig2: 'دیگ ۲ (خوب)', g_a_dig1: 'دیگ ۱ (نجات توپ)',
   g_a_touch: 'لمس بلوک', g_a_cont: 'ادامه حمله', g_a_def: 'دفاع از حمله',
@@ -4782,26 +4798,29 @@ Object.assign(I18N.fa, {
     { id: 'error', icon: '⚠️', key: 'g_oppErr', cls: 'bad' }
   ];
   const ERRS = [
-    { id: 'serve', key: 'g_e_serve', p: { type: 'serve', outcome: 'Service Error' } },
-    { id: 'out', key: 'g_e_out', p: { type: 'attack', outcome: 'Out' } },
-    { id: 'net', key: 'g_e_net', p: { type: 'attack', outcome: 'Net Error' } },
-    { id: 'viol', key: 'g_e_viol', p: { type: 'error', outcome: 'Net Violation' } },
-    { id: 'rec', key: 'g_e_rec', p: { type: 'reception', quality: 0, outcome: '0 Error' } },
-    { id: 'other', key: 'g_e_other', p: { type: 'error', outcome: 'Other Error' } }
+    { id: 'serve', key: 'g_e_serve', c: { line: 'serve', chips: 'zone' }, p: { type: 'serve', outcome: 'Service Error' } },
+    { id: 'out', key: 'g_e_out', c: { line: 'attack', chips: 'dir' }, p: { type: 'attack', outcome: 'Out' } },
+    { id: 'net', key: 'g_e_net', c: { line: 'attack', chips: 'dir' }, p: { type: 'attack', outcome: 'Net Error' } },
+    { id: 'rec', key: 'g_e_rec', c: { line: 'point' }, p: { type: 'reception', quality: 0, outcome: '0 Error' } },
+    { id: 'set', key: 'g_e_set', c: { line: 'point', chips: 'target' }, p: { type: 'setting', outcome: 'Set Error' } },
+    { id: 'blk', key: 'g_e_blk', c: { line: 'block' }, p: { type: 'blocking', outcome: 'Block Error' } },
+    { id: 'dig', key: 'g_e_dig', c: { line: 'point' }, p: { type: 'defense', quality: 0, outcome: '0 Dig Error' } },
+    { id: 'viol', key: 'g_e_viol', c: {}, p: { type: 'error', outcome: 'Net Violation' } },
+    { id: 'other', key: 'g_e_other', c: {}, p: { type: 'error', outcome: 'Other Error' } }
   ];
   const ACTS = [
-    { key: 'g_a_serve', p: { type: 'serve', outcome: 'In Play' } },
-    { key: 'g_a_rec3', p: { type: 'reception', quality: 3, outcome: '3 Perfect' } },
-    { key: 'g_a_rec2', p: { type: 'reception', quality: 2, outcome: '2 Good' } },
-    { key: 'g_a_rec1', p: { type: 'reception', quality: 1, outcome: '1 Poor' } },
-    { key: 'g_a_setP', p: { type: 'setting', outcome: 'Perfect' } },
-    { key: 'g_a_setG', p: { type: 'setting', outcome: 'Good' } },
-    { key: 'g_a_dig3', p: { type: 'defense', quality: 3, outcome: '3 Perfect Dig' } },
-    { key: 'g_a_dig2', p: { type: 'defense', quality: 2, outcome: '2 Good Dig' } },
-    { key: 'g_a_dig1', p: { type: 'defense', quality: 1, outcome: '1 Scramble' } },
-    { key: 'g_a_touch', p: { type: 'blocking', outcome: 'Block Touch' } },
-    { key: 'g_a_cont', p: { type: 'attack', outcome: 'Continuation' } },
-    { key: 'g_a_def', p: { type: 'attack', outcome: 'Dig / Defended' } }
+    { key: 'g_a_serve', c: { line: 'serve', chips: 'zone' }, p: { type: 'serve', outcome: 'In Play' } },
+    { key: 'g_a_rec3', c: { line: 'point' }, p: { type: 'reception', quality: 3, outcome: '3 Perfect' } },
+    { key: 'g_a_rec2', c: { line: 'point' }, p: { type: 'reception', quality: 2, outcome: '2 Good' } },
+    { key: 'g_a_rec1', c: { line: 'point' }, p: { type: 'reception', quality: 1, outcome: '1 Poor' } },
+    { key: 'g_a_setP', c: { line: 'point', chips: 'target' }, p: { type: 'setting', outcome: 'Perfect' } },
+    { key: 'g_a_setG', c: { line: 'point', chips: 'target' }, p: { type: 'setting', outcome: 'Good' } },
+    { key: 'g_a_dig3', c: { line: 'point' }, p: { type: 'defense', quality: 3, outcome: '3 Perfect Dig' } },
+    { key: 'g_a_dig2', c: { line: 'point' }, p: { type: 'defense', quality: 2, outcome: '2 Good Dig' } },
+    { key: 'g_a_dig1', c: { line: 'point' }, p: { type: 'defense', quality: 1, outcome: '1 Scramble' } },
+    { key: 'g_a_touch', c: { line: 'block' }, p: { type: 'blocking', outcome: 'Block Touch' } },
+    { key: 'g_a_cont', c: { line: 'attack', chips: 'dir' }, p: { type: 'attack', outcome: 'Continuation' } },
+    { key: 'g_a_def', c: { line: 'attack', chips: 'dir' }, p: { type: 'attack', outcome: 'Dig / Defended' } }
   ];
   // Optional linked players per rally type. side: 'win' = point winner's team, 'lose' = the other team.
   // Each becomes a stat-only event linked to the rally (never scores).
@@ -4822,22 +4841,30 @@ Object.assign(I18N.fa, {
       { id: 'server', side: 'win', key: 'g_x_server', s: 'g_s_server', prefer: [], p: { type: 'serve', outcome: 'Ace' } }
     ]
   };
-  const extrasFor = () => (W.how === 'error' ? EXTRAS['error:' + W.err] : EXTRAS[W.how]) || [];
-  const hasLine = () => W.how === 'kill' || W.how === 'ace' || (W.how === 'error' && W.err === 'out');
-  const needsDetail = () => W.mode !== 'action' && (hasLine() || extrasFor().length > 0);
+  const SET_TARGETS = ['Outside', 'Opposite', 'Middle', 'Pipe'];
+  const HOW_CFG = { kill: { line: 'attack', chips: 'dir' }, ace: { line: 'serve', chips: 'zone' }, block: { line: 'block' } };
+  const extrasFor = () => (W.mode === 'action' ? [] : (W.how === 'error' ? EXTRAS['error:' + W.err] : EXTRAS[W.how]) || []);
+  // What the optional detail step offers for the current answer (same data the live panel can record).
+  function cfg() {
+    if (W.mode === 'action') { const a = ACTS[W.act]; return (a && a.c) || {}; }
+    if (W.how === 'error') { const e = ERRS.find(x => x.id === W.err); return (e && e.c) || {}; }
+    return HOW_CFG[W.how] || {};
+  }
+  const hasLine = () => !!cfg().line;
+  const needsDetail = () => { const c = cfg(); return !!(c.line || c.chips || extrasFor().length); };
 
   let W = null;      // wizard state
   let lastFocus = null;
   let busy = false;
 
-  function newW() { return { mode: 'point', team: null, how: null, err: null, who: undefined, playerId: undefined, stack: ['winner'], label: '', line: null, detail: null, extras: {} }; }
+  function newW() { return { mode: 'point', team: null, how: null, err: null, who: undefined, playerId: undefined, stack: ['winner'], label: '', line: null, detail: null, extras: {}, act: undefined }; }
 
   function whoTeam() {
     if (W.mode === 'action') return W.team;
     return W.how === 'error' ? other(W.team) : W.team;
   }
   function totalSteps() {
-    if (W.mode === 'action') return 4;
+    if (W.mode === 'action') return 5;
     if (W.how === 'error') return needsDetail() ? 5 : 4;
     return W.how ? (needsDetail() ? 4 : 3) : 4;
   }
@@ -4881,17 +4908,18 @@ Object.assign(I18N.fa, {
         <button type="button" class="g-link" data-a="skipwho">${t('g_dontKnow')}</button>`;
     }
     if (step === 'detail') {
-      const line = hasLine();
-      const chips = W.how === 'kill'
-        ? ATTACK_DIRS.filter(d => d.id !== 'Other').map(d => `<button type="button" class="g-chip" data-a="detail" data-v="${esc(d.id)}">${t(d.key)}</button>`).join('')
-        : W.how === 'ace' ? [1, 2, 3, 4, 5, 6].map(z => `<button type="button" class="g-chip g-chip-z" data-a="detail" data-v="${z}">Z${fmtN(z)}</button>`).join('') : '';
-      const title = W.how === 'error' && W.err === 'out' ? t('g_q_out') : t('g_q_details');
-      const lineHtml = line ? `<div class="g-line-wrap">
-          <div class="g-line-hint">${W.how === 'ace' ? t('g_drawSrv') : t('g_drawAtk')}</div>
+      const c = cfg();
+      const chipBtn = (v, txt, cls) => `<button type="button" class="g-chip ${cls || ''}" data-a="detail" data-v="${esc(v)}">${txt}</button>`;
+      const chips = c.chips === 'dir' ? ATTACK_DIRS.filter(d => d.id !== 'Other').map(d => chipBtn(d.id, t(d.key))).join('')
+        : c.chips === 'zone' ? [1, 2, 3, 4, 5, 6].map(z => chipBtn(z, 'Z' + fmtN(z), 'g-chip-z')).join('')
+        : c.chips === 'target' ? SET_TARGETS.map(tg => chipBtn(tg, t('g_tg_' + tg))).join('') : '';
+      const title = W.mode !== 'action' && W.how === 'error' && W.err === 'out' ? t('g_q_out') : t('g_q_details');
+      const lineHtml = c.line ? `<div class="g-line-wrap">
+          <div class="g-line-hint">${lineHint(c.line)}</div>
           <div class="g-mini-court"><svg class="g-mini-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg></div>
           <div class="g-line-status" hidden><span class="g-line-txt"></span><button type="button" class="g-link g-line-clear">${t('g_clearLine')}</button></div>
-        </div>
-        ${chips ? `<div class="g-chips">${chips}</div>` : ''}` : '';
+        </div>` : '';
+      const chipsHtml = chips ? `<div class="g-chips-lbl">${t(c.chips === 'dir' ? 'g_c_dir' : c.chips === 'zone' ? 'g_c_zone' : 'g_c_target')}</div><div class="g-chips">${chips}</div>` : '';
       const extrasHtml = extrasFor().map(r => {
         const tm = r.side === 'win' ? W.team : other(W.team);
         const rank = (p) => { const a = r.prefer.indexOf(p.position), b = r.prefer.indexOf(p.secondaryPosition || '');
@@ -4903,8 +4931,9 @@ Object.assign(I18N.fa, {
           <div class="g-pchips">${list.map(p => `<button type="button" class="g-pchip ${tm}${sel === p.id ? ' active' : ''}" data-a="xp" data-v="${r.id}|${p.id}" aria-pressed="${sel === p.id}">
             <span class="g-pnum">${esc(p.number)}</span><span class="g-pnm" dir="auto">${esc(p.name)}</span>${p.position === 'L' ? '<span class="g-ptag">L</span>' : ''}</button>`).join('')}</div></div>`;
       }).join('');
-      return `<h2 class="g-title">${title}</h2>${extrasHtml && !line ? `<p class="g-sub">${t('g_details_hint')}</p>` : ''}
-        ${lineHtml}${extrasHtml ? `<div class="g-extras">${extrasHtml}</div>` : ''}
+      const actLbl = W.mode === 'action' && ACTS[W.act] ? `<div class="g-teamtag ${W.team}">${esc(t(ACTS[W.act].key))}</div>` : '';
+      return `${actLbl}<h2 class="g-title">${title}</h2>${!c.line ? `<p class="g-sub">${t('g_details_hint')}</p>` : ''}
+        ${lineHtml}${chipsHtml}${extrasHtml ? `<div class="g-extras">${extrasHtml}</div>` : ''}
         <button type="button" class="g-primary" data-a="save">${t('g_save')}</button>`;
     }
     if (step === 'act') {
@@ -5016,7 +5045,7 @@ Object.assign(I18N.fa, {
     if (W.stack.length <= 1) return closeWizard();
     const left = W.stack.pop();
     if (left === 'who') { W.playerId = undefined; }
-    if (left === 'detail') { W.line = null; W.detail = null; W.extras = {}; }
+    if (left === 'detail') { W.line = null; W.detail = null; W.extras = {}; if (W.mode === 'action') W.act = undefined; }
     renderStep('back');
   }
 
@@ -5053,13 +5082,13 @@ Object.assign(I18N.fa, {
       });
       return;
     }
-    if (a === 'save') return save(null);
-    if (a === 'act') return save(Number(v));
+    if (a === 'save') return save();
+    if (a === 'act') { W.act = Number(v); return needsDetail() ? go('detail') : save(); }
   }
   function afterWho() {
     if (W.mode === 'action') return go('act');
     if (needsDetail()) return go('detail');
-    save(null);
+    save();
   }
 
   // Highlight the chosen direction/zone chip: manual pick wins, else the one detected from the line.
@@ -5067,7 +5096,7 @@ Object.assign(I18N.fa, {
     pane = pane || document.querySelector('#gWizard .g-pane:not([data-leaving])');
     if (!pane || !W) return;
     let v = W.detail;
-    if (!v && W.line) v = W.how === 'ace' ? zoneOf(W.line.end).slice(1) : autoDetectDirection(W.line.start, W.line.end);
+    if (!v && W.line && W.line.end) { const ch = cfg().chips; v = ch === 'zone' ? zoneOf(W.line.end).slice(1) : ch === 'dir' ? autoDetectDirection(W.line.start, W.line.end) : null; }
     pane.querySelectorAll('.g-chip[data-a="detail"]').forEach(c => c.classList.toggle('active', c.dataset.v === String(v)));
   }
 
@@ -5080,11 +5109,20 @@ Object.assign(I18N.fa, {
     return d.x >= 363 ? ['Z4', 'Z3', 'Z2'][row] : ['Z5', 'Z6', 'Z1'][row];
   }
 
+  function lineHint(mode) {
+    return t(mode === 'serve' ? 'g_drawSrv' : mode === 'block' ? 'g_drawBlk' : mode === 'point' ? 'g_tapSpot' : 'g_drawAtk');
+  }
+  const inCourt = (raw) => { const d = mapPointForDisplay(raw); return d.x >= 90 && d.x <= 910 && d.y >= 70 && d.y <= 490; };
+
+  // Optional court drawing. 'attack' | 'serve' | 'block' draw a start→end path (drag, or tap-tap);
+  // 'point' marks a single spot (reception, dig, set…) like tapping the live court.
   function setupMiniCourt(pane) {
     const svg = pane.querySelector('.g-mini-svg');
     if (!svg || !W) return;
+    const mode = cfg().line;
     svg.id = 'gMini' + Date.now().toString(36);
-    const col = W.how === 'error' ? '#e11d48' : W.how === 'ace' ? '#ca8a04' : '#059669';
+    const col = W.mode === 'action' ? '#2563eb'
+      : W.how === 'error' ? '#e11d48' : W.how === 'ace' ? '#ca8a04' : W.how === 'block' ? '#7c3aed' : '#059669';
     let drag = null, tapStart = null;
 
     const draw = (a, b, live) => {
@@ -5092,8 +5130,9 @@ Object.assign(I18N.fa, {
       if (!a) return;
       const da = mapPointForDisplay(a), db = b ? mapPointForDisplay(b) : null;
       let h = `<defs><marker id="${svg.id}-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${col}"/></marker></defs>`;
-      if (db) h += `<line x1="${da.x}" y1="${da.y}" x2="${db.x}" y2="${db.y}" stroke="${col}" stroke-width="7" stroke-linecap="round" ${live ? 'stroke-dasharray="14,9"' : ''} marker-end="url(#${svg.id}-m)"/>`;
-      h += `<circle cx="${da.x}" cy="${da.y}" r="13" fill="${col}" stroke="#fff" stroke-width="4"/>`;
+      if (db) h += `<line x1="${da.x}" y1="${da.y}" x2="${db.x}" y2="${db.y}" stroke="${col}" stroke-width="7" stroke-linecap="round" ${live || mode === 'serve' ? 'stroke-dasharray="14,9"' : ''} marker-end="url(#${svg.id}-m)"/>`;
+      if (mode === 'block') h += `<rect x="${da.x - 9}" y="${da.y - 30}" width="18" height="60" rx="6" fill="${col}" stroke="#fff" stroke-width="4"/>`;
+      else h += `<circle cx="${da.x}" cy="${da.y}" r="${mode === 'point' ? 18 : 13}" fill="${col}" stroke="#fff" stroke-width="4"/>`;
       if (db && !live) h += `<circle cx="${db.x}" cy="${db.y}" r="18" fill="none" stroke="${col}" stroke-width="5"/>`;
       svg.insertAdjacentHTML('beforeend', h);
     };
@@ -5101,21 +5140,18 @@ Object.assign(I18N.fa, {
     const status = pane.querySelector('.g-line-status');
     const showStatus = () => {
       if (!W || !W.line) { status.hidden = true; syncDetailChips(pane); return; }
-      let txt = '';
-      if (W.how === 'ace') {
-        const z = zoneOf(W.line.end);
-        txt = t('g_zoneDrawn') + ' <b>' + z + '</b>';
-      } else {
-        const d = autoDetectDirection(W.line.start, W.line.end);
-        txt = t('g_lineDrawn') + ' <b>' + esc(tDir(d)) + '</b>';
-      }
+      let txt;
+      if (mode === 'point') txt = t('g_spotDrawn') + ' <b>' + zoneOf(W.line.start) + '</b>';
+      else if (mode === 'serve') txt = t('g_zoneDrawn') + ' <b>' + (inCourt(W.line.end) ? zoneOf(W.line.end) : tOutcome('Out')) + '</b>';
+      else if (mode === 'block') txt = t('g_blkDrawn') + ' <b>' + (inCourt(W.line.end) ? zoneOf(W.line.end) : tOutcome('Out')) + '</b>';
+      else txt = t('g_lineDrawn') + ' <b>' + esc(tDir(autoDetectDirection(W.line.start, W.line.end))) + '</b>';
       pane.querySelector('.g-line-txt').innerHTML = txt;
       status.hidden = false;
       syncDetailChips(pane);
     };
     const hint = pane.querySelector('.g-line-hint');
     const setLine = (a, b) => {
-      W.line = { start: a, end: b };
+      W.line = b ? { start: a, end: b } : { start: a };
       draw(a, b, false);
       showStatus();
       if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
@@ -5128,7 +5164,7 @@ Object.assign(I18N.fa, {
       try { svg.setPointerCapture(e.pointerId); } catch (err) {}
     });
     svg.addEventListener('pointermove', (e) => {
-      if (!drag) return;
+      if (!drag || mode === 'point') return;
       drag.cur = pt(e);
       draw(drag.start, drag.cur, true);
     });
@@ -5136,54 +5172,56 @@ Object.assign(I18N.fa, {
       if (!drag || !W) { drag = null; return; }
       const p = pt(e), a = drag.start;
       drag = null;
-      if (Math.hypot(p.x - a.x, p.y - a.y) > 22) { tapStart = null; hint.textContent = W.how === 'ace' ? t('g_drawSrv') : t('g_drawAtk'); return setLine(a, p); }
+      if (mode === 'point') return setLine(p, null);
+      if (Math.hypot(p.x - a.x, p.y - a.y) > 22) { tapStart = null; hint.textContent = lineHint(mode); return setLine(a, p); }
       // tap-tap: first tap = start, second = landing point
       if (!tapStart) { tapStart = a; W.line = null; showStatus(); draw(a, null); hint.textContent = t('g_lineTap2'); }
-      else { const s0 = tapStart; tapStart = null; hint.textContent = W.how === 'ace' ? t('g_drawSrv') : t('g_drawAtk'); setLine(s0, p); }
+      else { const s0 = tapStart; tapStart = null; hint.textContent = lineHint(mode); setLine(s0, p); }
     };
     svg.addEventListener('pointerup', end);
     svg.addEventListener('pointercancel', () => { drag = null; if (W && W.line) draw(W.line.start, W.line.end); else draw(null); });
-    pane.querySelector('.g-line-clear').addEventListener('click', (e) => { e.stopPropagation(); if (!W) return; W.line = null; tapStart = null; draw(null); showStatus(); });
+    pane.querySelector('.g-line-clear').addEventListener('click', (e) => { e.stopPropagation(); if (!W) return; W.line = null; tapStart = null; hint.textContent = lineHint(mode); draw(null); showStatus(); });
 
     if (W.line) { draw(W.line.start, W.line.end); showStatus(); } else draw(null);
   }
 
   /* ---------------- saving ---------------- */
-  function buildPayload(detail) {
-    if (W.mode !== 'action' && detail == null) detail = W.detail;
-    const tm = whoTeam();
-    const base = { team: tm, playerId: W.playerId === undefined ? null : W.playerId };
+  function buildPayload() {
+    const c = cfg(), d = W.detail, ln = W.line;
+    const base = { team: whoTeam(), playerId: W.playerId === undefined ? null : W.playerId };
     let p, label;
     if (W.mode === 'action') {
-      const a = ACTS[detail];
+      const a = ACTS[W.act];
       p = Object.assign({}, a.p); label = t(a.key);
     } else if (W.how === 'kill') {
-      p = { type: 'attack', outcome: 'Kill' };
-      if (detail) p.direction = detail;
-      else if (W.line) p.direction = autoDetectDirection(W.line.start, W.line.end);
-      label = t('g_kill');
+      p = { type: 'attack', outcome: 'Kill' }; label = t('g_kill');
     } else if (W.how === 'ace') {
-      p = { type: 'serve', outcome: 'Ace' };
-      if (detail) p.targetZone = 'Z' + Number(detail);
-      else if (W.line) p.targetZone = zoneOf(W.line.end);
-      label = t('g_ace');
+      p = { type: 'serve', outcome: 'Ace' }; label = t('g_ace');
     } else if (W.how === 'block') {
       p = { type: 'blocking', outcome: 'Stuff Block (Point)' }; label = t('g_block');
     } else {
       const e = ERRS.find(x => x.id === W.err);
       p = Object.assign({}, e.p); label = t('g_oppErr') + ': ' + t(e.key);
-      if (W.line && p.type === 'attack') p.direction = autoDetectDirection(W.line.start, W.line.end);
     }
-    if (W.line && W.mode !== 'action') { p.start = W.line.start; p.end = W.line.end; }
+    // Chip pick wins; otherwise derive from the drawn line.
+    if (c.chips === 'dir') {
+      const v = d || (ln && ln.end ? autoDetectDirection(ln.start, ln.end) : null);
+      if (v) p.direction = v;
+    } else if (c.chips === 'zone') {
+      const v = d ? 'Z' + Number(d) : (ln && ln.end && (p.outcome !== 'Service Error' || inCourt(ln.end)) ? zoneOf(ln.end) : null);
+      if (v) p.targetZone = v;
+    } else if (c.chips === 'target' && d) p.target = d;
+    if (ln) { p.start = ln.start; if (ln.end) p.end = ln.end; }
     return { payload: Object.assign(base, p), label };
   }
 
-  function save(detail) {
+  function save() {
     if (!W || busy) return;
-    const { payload, label } = buildPayload(detail);
-    const extras = W.mode === 'action' ? [] : extrasFor().filter(r => W.extras[r.id]).map(r => {
+    const { payload, label } = buildPayload();
+    const extras = extrasFor().filter(r => W.extras[r.id]).map(r => {
       const ex = Object.assign({ playerId: W.extras[r.id] }, r.p);
-      if (r.id === 'server' && W.line) ex.targetZone = zoneOf(W.line.end);
+      // reception error: the server's serve landed where the reception was missed
+      if (r.id === 'server' && W.line) ex.targetZone = zoneOf(W.line.end || W.line.start);
       return { ex, s: t(r.s), pid: W.extras[r.id] };
     });
     busy = true;
