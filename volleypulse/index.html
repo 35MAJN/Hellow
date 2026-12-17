@@ -14,7 +14,7 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏐</text></svg>">
 <meta property="og:type" content="website">
 <meta property="og:title" content="VolleyPulse Analytics: free volleyball scouting app">
-<meta property="og:description" content="Log each rally in 3 taps, live player stats, side-out %, momentum, coaching tips and match reports. Works offline. By MAJN35.">
+<meta property="og:description" content="Log each rally in 3 taps, draw attack lines, live player stats, side-out %, momentum, coaching tips and match reports. Works offline. By MAJN35.">
 <meta property="og:url" content="https://majn35.ir/volleypulse/">
 <meta property="og:image" content="https://majn35.ir/volleypulse/poster.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -1269,6 +1269,22 @@ body.g-lock { overflow: hidden; }
 #view-live.active { padding-bottom: 84px; }
 
 .g-onb-video { display: block; text-align: center; margin-top: 4px; text-decoration: none; font-size: 13px; }
+
+/* Optional attack / serve line on a mini court */
+.g-line-wrap { margin: 2px 0 14px; }
+.g-line-hint { font-size: 13px; color: var(--text-muted); margin-bottom: 8px; }
+.g-mini-court { border-radius: 14px; overflow: hidden; border: 1px solid var(--border-light); touch-action: none; user-select: none; -webkit-user-select: none; direction: ltr; background: var(--court-bg); }
+.g-mini-svg { display: block; width: 100%; height: auto; cursor: crosshair; touch-action: none; }
+.g-line-status { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--text-main); animation: gPop .3s var(--g-ease) both; }
+.g-line-status[hidden] { display: none; }
+.g-line-status .g-link { margin: 0; padding: 6px 4px; min-height: 0; font-size: 13px; }
+.g-chip.active { background: var(--t1); border-color: var(--t1); color: #fff; }
+
+/* Keep "What happened?" tappable while the Undo snackbar is visible: lift it above */
+.g-fab { transition: opacity .3s, transform .3s var(--g-ease, ease); }
+body.g-snack-on .g-fab.show { transform: translateY(calc(-1 * var(--g-snack-h, 76px))); }
+.g-line-txt { flex: 1; min-width: 0; }
+.g-line-status .g-link { display: inline-block; width: auto; flex: none; white-space: nowrap; padding-inline: 10px; }
 
 /* Insights view */
 .ins-root { max-width: 1280px; margin: 0 auto; padding-bottom: calc(24px + var(--bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px)); color: var(--text-main); }
@@ -4619,6 +4635,11 @@ Object.assign(I18N.en, {
   g_q_scorer: 'Who scored?', g_q_errer: 'Who made the error?', g_q_actor: 'Which player?',
   g_q_team: 'Which team?', g_q_act: 'What did {who} do?',
   g_q_dir: 'Which direction? (optional)', g_q_zone: 'Which zone did it land in? (optional)',
+  g_q_out: 'Where did the attack go? (optional)',
+  g_drawAtk: 'Optional: drag on the court from the hitter to where the ball landed.',
+  g_drawSrv: 'Optional: drag on the court from the server to where the ball landed.',
+  g_lineDrawn: 'Line saved. Direction detected:', g_zoneDrawn: 'Line saved. Landing zone:',
+  g_lineTap2: 'Now tap where the ball landed.', g_clearLine: 'Clear line', g_skip: 'Skip',
   g_dontKnow: "Don't know / skip", g_bench: 'Bench', g_score: 'Score',
   g_kill: 'Attack kill', g_ace: 'Ace', g_block: 'Block', g_oppErr: 'Opponent error',
   g_e_serve: 'Service error', g_e_out: 'Attack out', g_e_net: 'Attack into net',
@@ -4646,6 +4667,11 @@ Object.assign(I18N.fa, {
   g_q_scorer: 'چه کسی امتیاز را گرفت؟', g_q_errer: 'چه کسی خطا کرد؟', g_q_actor: 'کدام بازیکن؟',
   g_q_team: 'کدام تیم؟', g_q_act: '{who} چه کرد؟',
   g_q_dir: 'جهت ضربه؟ (اختیاری)', g_q_zone: 'توپ در کدام منطقه فرود آمد؟ (اختیاری)',
+  g_q_out: 'توپ اسپک کجا رفت؟ (اختیاری)',
+  g_drawAtk: 'اختیاری: روی زمین از جای ضربه‌زننده تا جای فرود توپ بکشید.',
+  g_drawSrv: 'اختیاری: روی زمین از جای سرویس‌زننده تا جای فرود توپ بکشید.',
+  g_lineDrawn: 'مسیر ثبت شد. جهت تشخیص داده‌شده:', g_zoneDrawn: 'مسیر ثبت شد. منطقه فرود:',
+  g_lineTap2: 'حالا جای فرود توپ را لمس کنید.', g_clearLine: 'پاک کردن مسیر', g_skip: 'رد شدن',
   g_dontKnow: 'نمی‌دانم / رد کردن', g_bench: 'ذخیره‌ها', g_score: 'امتیاز',
   g_kill: 'اسپک امتیازی', g_ace: 'ایس (سرویس مستقیم)', g_block: 'بلوک', g_oppErr: 'خطای حریف',
   g_e_serve: 'خطای سرویس', g_e_out: 'اسپک اوت', g_e_net: 'اسپک به تور', g_e_viol: 'خطای تور / لمس',
@@ -4716,7 +4742,7 @@ Object.assign(I18N.fa, {
   let lastFocus = null;
   let busy = false;
 
-  function newW() { return { mode: 'point', team: null, how: null, err: null, who: undefined, playerId: undefined, stack: ['winner'], label: '' }; }
+  function newW() { return { mode: 'point', team: null, how: null, err: null, who: undefined, playerId: undefined, stack: ['winner'], label: '', line: null }; }
 
   function whoTeam() {
     if (W.mode === 'action') return W.team;
@@ -4725,6 +4751,7 @@ Object.assign(I18N.fa, {
   function totalSteps() {
     if (W.mode === 'action') return 4;
     if (W.how === 'block') return 3;
+    if (W.how === 'error' && W.err === 'out') return 5;
     return 4;
   }
   const cur = () => W.stack[W.stack.length - 1];
@@ -4765,10 +4792,18 @@ Object.assign(I18N.fa, {
         <button type="button" class="g-link" data-a="skipwho">${t('g_dontKnow')}</button>`;
     }
     if (step === 'detail') {
-      const chips = W.how === 'kill'
+      const isErr = W.how === 'error';
+      const chips = isErr ? '' : W.how === 'kill'
         ? ATTACK_DIRS.filter(d => d.id !== 'Other').map(d => `<button type="button" class="g-chip" data-a="detail" data-v="${esc(d.id)}">${t(d.key)}</button>`).join('')
         : [1, 2, 3, 4, 5, 6].map(z => `<button type="button" class="g-chip g-chip-z" data-a="detail" data-v="${z}">Z${fmtN(z)}</button>`).join('');
-      return `<h2 class="g-title">${W.how === 'kill' ? t('g_q_dir') : t('g_q_zone')}</h2><div class="g-chips">${chips}</div>
+      const title = isErr ? t('g_q_out') : W.how === 'kill' ? t('g_q_dir') : t('g_q_zone');
+      return `<h2 class="g-title">${title}</h2>
+        <div class="g-line-wrap">
+          <div class="g-line-hint">${W.how === 'ace' ? t('g_drawSrv') : t('g_drawAtk')}</div>
+          <div class="g-mini-court"><svg class="g-mini-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg></div>
+          <div class="g-line-status" hidden><span class="g-line-txt"></span><button type="button" class="g-link g-line-clear">${t('g_clearLine')}</button></div>
+        </div>
+        ${chips ? `<div class="g-chips">${chips}</div>` : ''}
         <button type="button" class="g-primary" data-a="save">${t('g_save')}</button>`;
     }
     if (step === 'act') {
@@ -4813,6 +4848,7 @@ Object.assign(I18N.fa, {
     root.querySelector('.g-back').style.visibility = W.stack.length > 1 ? 'visible' : 'hidden';
     // key hints
     pane.querySelectorAll('.g-card, .g-chip').forEach((b, i) => { if (i < 9) b.setAttribute('data-k', i + 1); });
+    if (step === 'detail') setupMiniCourt(pane);
   }
 
   function ensureWizard() {
@@ -4879,6 +4915,7 @@ Object.assign(I18N.fa, {
     if (W.stack.length <= 1) return closeWizard();
     const left = W.stack.pop();
     if (left === 'who') { W.playerId = undefined; }
+    if (left === 'detail') { W.line = null; }
     renderStep('back');
   }
 
@@ -4908,7 +4945,87 @@ Object.assign(I18N.fa, {
   function afterWho() {
     if (W.mode === 'action') return go('act');
     if (W.how === 'kill' || W.how === 'ace') return go('detail');
+    if (W.how === 'error' && W.err === 'out') return go('detail');
     save(null);
+  }
+
+  /* ---------------- optional attack / serve line ---------------- */
+  // Zone (Z1-Z6) of a raw court point, matching the labels drawn by buildCourtSVG.
+  function zoneOf(raw) {
+    const d = mapPointForDisplay(raw);
+    const row = d.y < 210 ? 0 : d.y < 350 ? 1 : 2;
+    if (d.x >= 500) return d.x < 637 ? ['Z2', 'Z3', 'Z4'][row] : ['Z1', 'Z6', 'Z5'][row];
+    return d.x >= 363 ? ['Z4', 'Z3', 'Z2'][row] : ['Z5', 'Z6', 'Z1'][row];
+  }
+
+  function setupMiniCourt(pane) {
+    const svg = pane.querySelector('.g-mini-svg');
+    if (!svg || !W) return;
+    svg.id = 'gMini' + Date.now().toString(36);
+    const col = W.how === 'error' ? '#e11d48' : W.how === 'ace' ? '#ca8a04' : '#059669';
+    let drag = null, tapStart = null;
+
+    const draw = (a, b, live) => {
+      buildCourtSVG(svg.id, [], { readonly: true });
+      if (!a) return;
+      const da = mapPointForDisplay(a), db = b ? mapPointForDisplay(b) : null;
+      let h = `<defs><marker id="${svg.id}-m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="${col}"/></marker></defs>`;
+      if (db) h += `<line x1="${da.x}" y1="${da.y}" x2="${db.x}" y2="${db.y}" stroke="${col}" stroke-width="7" stroke-linecap="round" ${live ? 'stroke-dasharray="14,9"' : ''} marker-end="url(#${svg.id}-m)"/>`;
+      h += `<circle cx="${da.x}" cy="${da.y}" r="13" fill="${col}" stroke="#fff" stroke-width="4"/>`;
+      if (db && !live) h += `<circle cx="${db.x}" cy="${db.y}" r="18" fill="none" stroke="${col}" stroke-width="5"/>`;
+      svg.insertAdjacentHTML('beforeend', h);
+    };
+
+    const status = pane.querySelector('.g-line-status');
+    const showStatus = () => {
+      pane.querySelectorAll('.g-chip.active').forEach(c => c.classList.remove('active'));
+      if (!W || !W.line) { status.hidden = true; return; }
+      let txt = '';
+      if (W.how === 'ace') {
+        const z = zoneOf(W.line.end);
+        txt = t('g_zoneDrawn') + ' <b>' + z + '</b>';
+        const chip = pane.querySelector(`.g-chip[data-v="${z.slice(1)}"]`); if (chip) chip.classList.add('active');
+      } else {
+        const d = autoDetectDirection(W.line.start, W.line.end);
+        txt = t('g_lineDrawn') + ' <b>' + esc(tDir(d)) + '</b>';
+        const chip = pane.querySelector(`.g-chip[data-v="${d}"]`); if (chip) chip.classList.add('active');
+      }
+      pane.querySelector('.g-line-txt').innerHTML = txt;
+      status.hidden = false;
+    };
+    const hint = pane.querySelector('.g-line-hint');
+    const setLine = (a, b) => {
+      W.line = { start: a, end: b };
+      draw(a, b, false);
+      showStatus();
+      if (navigator.vibrate) { try { navigator.vibrate(10); } catch (e) {} }
+    };
+    const pt = (e) => unmapPointFromDisplay(getSvgCoords(svg, e.clientX, e.clientY));
+
+    svg.addEventListener('pointerdown', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      drag = { start: pt(e), cur: pt(e) };
+      try { svg.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    svg.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      drag.cur = pt(e);
+      draw(drag.start, drag.cur, true);
+    });
+    const end = (e) => {
+      if (!drag || !W) { drag = null; return; }
+      const p = pt(e), a = drag.start;
+      drag = null;
+      if (Math.hypot(p.x - a.x, p.y - a.y) > 22) { tapStart = null; hint.textContent = W.how === 'ace' ? t('g_drawSrv') : t('g_drawAtk'); return setLine(a, p); }
+      // tap-tap: first tap = start, second = landing point
+      if (!tapStart) { tapStart = a; W.line = null; showStatus(); draw(a, null); hint.textContent = t('g_lineTap2'); }
+      else { const s0 = tapStart; tapStart = null; hint.textContent = W.how === 'ace' ? t('g_drawSrv') : t('g_drawAtk'); setLine(s0, p); }
+    };
+    svg.addEventListener('pointerup', end);
+    svg.addEventListener('pointercancel', () => { drag = null; if (W && W.line) draw(W.line.start, W.line.end); else draw(null); });
+    pane.querySelector('.g-line-clear').addEventListener('click', (e) => { e.stopPropagation(); if (!W) return; W.line = null; tapStart = null; draw(null); showStatus(); });
+
+    if (W.line) { draw(W.line.start, W.line.end); showStatus(); } else draw(null);
   }
 
   /* ---------------- saving ---------------- */
@@ -4920,15 +5037,23 @@ Object.assign(I18N.fa, {
       const a = ACTS[detail];
       p = Object.assign({}, a.p); label = t(a.key);
     } else if (W.how === 'kill') {
-      p = { type: 'attack', outcome: 'Kill' }; if (detail) p.direction = detail; label = t('g_kill');
+      p = { type: 'attack', outcome: 'Kill' };
+      if (detail) p.direction = detail;
+      else if (W.line) p.direction = autoDetectDirection(W.line.start, W.line.end);
+      label = t('g_kill');
     } else if (W.how === 'ace') {
-      p = { type: 'serve', outcome: 'Ace' }; if (detail) p.targetZone = Number(detail); label = t('g_ace');
+      p = { type: 'serve', outcome: 'Ace' };
+      if (detail) p.targetZone = 'Z' + Number(detail);
+      else if (W.line) p.targetZone = zoneOf(W.line.end);
+      label = t('g_ace');
     } else if (W.how === 'block') {
       p = { type: 'blocking', outcome: 'Stuff Block (Point)' }; label = t('g_block');
     } else {
       const e = ERRS.find(x => x.id === W.err);
       p = Object.assign({}, e.p); label = t('g_oppErr') + ': ' + t(e.key);
+      if (W.line && p.type === 'attack') p.direction = autoDetectDirection(W.line.start, W.line.end);
     }
+    if (W.line && W.mode !== 'action') { p.start = W.line.start; p.end = W.line.end; }
     return { payload: Object.assign(base, p), label };
   }
 
@@ -4966,11 +5091,13 @@ Object.assign(I18N.fa, {
     sn.innerHTML = html;
     sn.setAttribute('dir', isRtl() ? 'rtl' : 'ltr');
     sn.classList.remove('show'); void sn.offsetWidth; sn.classList.add('show');
+    document.body.classList.add('g-snack-on');
+    requestAnimationFrame(() => document.body.style.setProperty('--g-snack-h', (sn.offsetHeight + 10) + 'px'));
     sn.querySelector('.g-snack-undo').onclick = () => { hideSnack(); undoLastEvent(); };
     clearTimeout(snackTimer);
     snackTimer = setTimeout(hideSnack, 4200);
   }
-  function hideSnack() { const sn = $('gSnack'); if (sn) sn.classList.remove('show'); clearTimeout(snackTimer); }
+  function hideSnack() { const sn = $('gSnack'); if (sn) sn.classList.remove('show'); document.body.classList.remove('g-snack-on'); clearTimeout(snackTimer); }
 
   /* ---------------- set / match dialogs ---------------- */
   function closeDialogs() { const d = $('gDialog'); if (d) { d.classList.remove('open'); } }
