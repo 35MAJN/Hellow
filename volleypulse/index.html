@@ -1311,6 +1311,19 @@ body.g-snack-on .g-fab.show { transform: translateY(calc(-1 * var(--g-snack-h, 7
 .g-chips-lbl { margin: 14px 2px 8px; font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--text-muted); }
 .g-line-wrap + .g-chips-lbl { margin-top: 10px; }
 .g-pane > .g-teamtag + .g-title { margin-top: 6px; }
+/* Setter's choice inside the details step */
+.g-extra-set { padding: 12px; border-radius: 16px; background: var(--bg-card); border: 1px solid var(--border); }
+.g-extra-set .g-chips-lbl { margin-top: 12px; }
+.g-setto .g-chip, .g-passq .g-chip { min-height: 46px; padding: 0 16px; }
+.g-chip.g-st-Outside.active { background: var(--sp-Outside, #4f46e5); border-color: var(--sp-Outside, #4f46e5); }
+.g-chip.g-st-Opposite.active { background: var(--sp-Opposite, #e11d48); border-color: var(--sp-Opposite, #e11d48); }
+.g-chip.g-st-Middle.active { background: var(--sp-Middle, #059669); border-color: var(--sp-Middle, #059669); }
+.g-chip.g-st-Pipe.active { background: var(--sp-Pipe, #64748b); border-color: var(--sp-Pipe, #64748b); }
+.g-chip.g-pq-3.active { background: var(--green, #059669); border-color: var(--green, #059669); }
+.g-chip.g-pq-1.active { background: var(--red, #dc2626); border-color: var(--red, #dc2626); }
+.g-extras { grid-template-columns: minmax(0, 1fr); }
+.g-extra { min-width: 0; }
+@media (max-width: 420px) { .g-setto .g-chip, .g-passq .g-chip { padding: 0 13px; font-size: 14px; } .g-setto, .g-passq { gap: 8px; } }
 
 /* Insights view */
 .ins-root { max-width: 1280px; margin: 0 auto; padding-bottom: calc(24px + var(--bottom-nav-h, 0px) + env(safe-area-inset-bottom, 0px)); color: var(--text-main); }
@@ -1496,6 +1509,73 @@ body.g-snack-on .g-fab.show { transform: translateY(calc(-1 * var(--g-snack-h, 7
 @keyframes insFade { from { opacity: 0; } }
 
 @media print { .ins-actions { display: none; } }
+
+/* Setter patterns + prediction */
+:root { --sp-Outside: #4f46e5; --sp-Opposite: #e11d48; --sp-Middle: #059669; --sp-Pipe: #64748b; }
+[data-theme="dark"] { --sp-Outside: #818cf8; --sp-Opposite: #fb7185; --sp-Middle: #34d399; --sp-Pipe: #94a3b8; }
+.sp-c-Outside { background: var(--sp-Outside); }
+.sp-c-Opposite { background: var(--sp-Opposite); }
+.sp-c-Middle { background: var(--sp-Middle); }
+.sp-c-Pipe { background: var(--sp-Pipe); }
+
+.sp-wrap { display: grid; grid-template-columns: 1fr; gap: 18px; margin-top: 8px; }
+@media (min-width: 700px) { .sp-wrap { grid-template-columns: 1fr 1fr; } }
+.sp-col { min-width: 0; }
+.sp-sub { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); margin: 12px 0 6px; }
+.sp-sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 6px; flex: 0 0 auto; }
+.sp-stack { display: flex; height: 14px; border-radius: 7px; overflow: hidden; background: var(--bg-card); border: 1px solid var(--border); min-width: 0; }
+.sp-stack i { display: block; height: 100%; transition: flex .4s ease; }
+.sp-stack.empty { opacity: .5; }
+.sp-legrow { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 8px; font-size: 12.5px; }
+.sp-lg { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+.sp-lg em, .sp-row em, .sp-goto em { font-style: normal; color: var(--text-muted); font-size: 11.5px; }
+.sp-row { display: grid; grid-template-columns: minmax(96px, 1.1fr) minmax(60px, 1.4fr) auto; align-items: center; gap: 10px; padding: 4px 0; font-size: 13px; }
+.sp-rl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-rv { font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.sp-rv .sp-sw { margin-inline-end: 2px; }
+.sp-rv.strong { grid-column: 2 / -1; }
+.sp-goto { display: grid; grid-template-columns: 70px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 4px 0; font-size: 13px; }
+.sp-goto > span:nth-child(2) { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-lbl { display: inline-flex; align-items: center; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.sp-bars { display: grid; gap: 6px; }
+.sp-barrow { display: grid; grid-template-columns: 92px minmax(0, 1fr) 44px; align-items: center; gap: 8px; font-size: 13px; }
+.sp-barrow b { text-align: end; font-variant-numeric: tabular-nums; }
+.sp-barrow.top { font-weight: 800; }
+.sp-barrow.top .sp-lbl { font-weight: 900; }
+.sp-track { display: block; height: 12px; border-radius: 6px; background: var(--bg-card); border: 1px solid var(--border); overflow: hidden; }
+.sp-track i { display: block; height: 100%; border-radius: 6px; transition: width .45s cubic-bezier(.2, .8, .2, 1); }
+.sp-barrow:not(.top) .sp-track i { opacity: .55; }
+.sp-bars.compact .sp-barrow { grid-template-columns: 80px minmax(0, 1fr) 40px; font-size: 12.5px; }
+.sp-atts { display: flex; flex-wrap: wrap; gap: 6px; }
+.sp-att { padding: 6px 10px; border-radius: 10px; background: var(--bg-card); border: 1px solid var(--border); font-size: 12.5px; }
+.sp-hit { margin-top: 10px; }
+
+/* Live widget */
+.sp-live { padding: 12px 14px; }
+.sp-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.sp-teams { display: inline-flex; gap: 4px; }
+.sp-tb, .sp-qb { min-height: 32px; padding: 0 10px; border-radius: 16px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted); font: 800 12px/1 inherit; cursor: pointer; transition: background .2s ease, color .2s ease, transform .12s ease; max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-tb:active, .sp-qb:active { transform: scale(.94); }
+.sp-tb.t1.on { background: var(--t1); border-color: var(--t1); color: #fff; }
+.sp-tb.t2.on { background: var(--t2); border-color: var(--t2); color: #fff; }
+.sp-qb { min-width: 32px; padding: 0 8px; }
+.sp-qb.on { background: var(--text-main); border-color: var(--text-main); color: var(--bg-panel); }
+.sp-ctx { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+.sp-qs { display: inline-flex; align-items: center; gap: 4px; }
+.sp-qs small { font-size: 11px; margin-inline-end: 2px; }
+.sp-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; font-size: 12.5px; flex-wrap: wrap; }
+.sp-foot em { font-style: normal; color: var(--text-muted); font-size: 11.5px; }
+.sp-empty { font-size: 12.5px; color: var(--text-muted); padding: 10px; border: 1px dashed var(--border); border-radius: 10px; text-align: center; }
+@media (pointer: coarse) { .sp-tb, .sp-qb { min-height: 38px; } .sp-qb { min-width: 38px; } }
+
+@media (max-width: 1099px) {
+  .live-grid { grid-template-areas: "score rec" "court court" "setter setter" "roster time"; }
+  .lg-setter { grid-area: setter; }
+}
+@media (max-width: 760px) {
+  .live-grid { grid-template-areas: "score" "court" "rec" "setter" "roster" "time"; }
+}
 
 /* ============================================================================
    ux.css: polish, motion, phone + iPad layout. Loaded last.
@@ -3054,6 +3134,31 @@ function loadDemoMatchData() {
     { set: 3, team: 't1', playerId: 'p_t1_5', type: 'defense', quality: 3, outcome: '3 Perfect Dig', start: { x: 220, y: 290 } },
     { set: 3, team: 't1', playerId: 'p_t1_4', type: 'setting', target: 'Outside', quality: 'Perfect', outcome: 'Perfect', start: { x: 450, y: 220 } }
   ];
+
+  // Rally sequences (first ball -> set -> attack) so setter patterns and prediction have data.
+  const SP_ST = { t1: { Outside: [425, 125], Middle: [460, 280], Opposite: [430, 440], Pipe: [330, 280] }, t2: { Outside: [575, 440], Middle: [540, 280], Opposite: [575, 125], Pipe: [670, 280] } };
+  const SP_EN = { Outside: [800, 420], Middle: [640, 300], Opposite: [780, 150], Pipe: [760, 300] };
+  const SP_DIR = { Outside: 'Cross-court', Middle: 'Short attack', Opposite: 'Cross-court', Pipe: 'Deep corner' };
+  const mir = (pt, tm) => (tm === 't1' ? { x: pt[0], y: pt[1] } : { x: 1000 - pt[0], y: 560 - pt[1] });
+  [
+    [1, 't1', 3, 'r', 'Middle', 'p_t1_1', 'Kill'], [1, 't2', 3, 'r', 'Opposite', 'p_t2_2', 'Kill'], [1, 't1', 1, 'r', 'Outside', 'p_t1_10', 'Kill'],
+    [1, 't2', 1, 'r', 'Outside', 'p_t2_4', 'Dig / Defended'], [1, 't1', 3, 'r', 'Middle', 'p_t1_12', 'Kill'], [1, 't2', 3, 'r', 'Middle', 'p_t2_6', 'Kill'],
+    [1, 't1', 2, 'd', 'Opposite', 'p_t1_9', 'Continuation'],
+    [2, 't1', 3, 'r', 'Middle', 'p_t1_1', 'Blocked'], [2, 't2', 2, 'r', 'Outside', 'p_t2_4', 'Kill'], [2, 't1', 1, 'r', 'Outside', 'p_t1_10', 'Out'],
+    [2, 't2', 1, 'd', 'Outside', 'p_t2_4', 'Kill'], [2, 't1', 2, 'r', 'Outside', 'p_t1_10', 'Kill'], [2, 't2', 3, 'r', 'Opposite', 'p_t2_2', 'Kill'],
+    [2, 't1', 3, 'r', 'Pipe', 'p_t1_10', 'Kill'],
+    [3, 't1', 3, 'r', 'Middle', 'p_t1_12', 'Kill'], [3, 't2', 3, 'r', 'Opposite', 'p_t2_2', 'Out'], [3, 't1', 1, 'd', 'Outside', 'p_t1_10', 'Kill'],
+    [3, 't2', 1, 'r', 'Outside', 'p_t2_4', 'Kill'], [3, 't1', 2, 'r', 'Opposite', 'p_t1_11', 'Kill'], [3, 't2', 2, 'd', 'Middle', 'p_t2_6', 'Kill'],
+    [3, 't1', 3, 'r', 'Middle', 'p_t1_1', 'Kill']
+  ].forEach(([set, tm, q, kind, tg, atk, oc]) => {
+    const fb = kind === 'r'
+      ? { type: 'reception', playerId: tm === 't1' ? 'p_t1_5' : 'p_t2_1', outcome: ['', '1 Poor', '2 Good', '3 Perfect'][q] }
+      : { type: 'defense', playerId: tm === 't1' ? 'p_t1_7' : 'p_t2_5', outcome: ['', '1 Scramble', '2 Good Dig', '3 Perfect Dig'][q] };
+    demo.push(Object.assign({ set, team: tm, quality: q, start: mir([220, 300], tm) }, fb));
+    demo.push({ set, team: tm, playerId: tm === 't1' ? 'p_t1_4' : 'p_t2_3', type: 'setting', target: tg, quality: q === 3 ? 'Perfect' : 'Good', outcome: q === 3 ? 'Perfect' : 'Good', start: mir([470, 330], tm) });
+    demo.push({ set, team: tm, playerId: atk, type: 'attack', direction: SP_DIR[tg], outcome: oc, start: { x: SP_ST[tm][tg][0], y: SP_ST[tm][tg][1] }, end: mir(SP_EN[tg], tm) });
+  });
+  demo.sort((a, b) => a.set - b.set);
 
   state.events = demo.map((ev, i) => ({
     id: uid('ev'),
@@ -4692,7 +4797,7 @@ Object.assign(I18N.en, {
   g_q_scorer: 'Who scored?', g_q_errer: 'Who made the error?', g_q_actor: 'Which player?',
   g_q_attacker: 'Who attacked?', g_q_blocker: 'Who blocked?', g_q_server: 'Who served?', g_q_receiver: 'Who missed the reception?',
   g_q_details: 'Rally details (optional)', g_details_hint: 'Add any of these, or just tap Save.',
-  g_x_setter: 'Who set it? (assist)', g_x_blktouch: 'Touched the block', g_x_digfail: 'Couldn’t dig it',
+  g_x_setter: 'Who set it? (assist)', g_x_setter2: 'Who set it?', g_s_set: 'set', g_c_setto: 'Setter’s choice: set to', g_c_passq: 'First ball before the set', g_pq_3: 'Perfect · 3', g_pq_2: 'Good · 2', g_pq_1: 'Poor · 1', g_s_setto: 'set to {x}', g_x_blktouch: 'Touched the block', g_x_digfail: 'Couldn’t dig it',
   g_x_recfail: 'Missed the reception', g_x_blocked: 'Who was blocked?', g_x_blkassist: 'Block partner (assist)', g_x_server: 'Who served?',
   g_s_setter: 'assist', g_s_blktouch: 'block touch', g_s_digfail: 'missed dig', g_s_recfail: 'missed reception',
   g_s_blocked: 'blocked', g_s_blkassist: 'block assist', g_s_server: 'serve',
@@ -4736,7 +4841,7 @@ Object.assign(I18N.fa, {
   g_q_scorer: 'چه کسی امتیاز را گرفت؟', g_q_errer: 'چه کسی خطا کرد؟', g_q_actor: 'کدام بازیکن؟',
   g_q_attacker: 'چه کسی اسپک زد؟', g_q_blocker: 'چه کسی بلوک کرد؟', g_q_server: 'چه کسی سرویس زد؟', g_q_receiver: 'دریافت را چه کسی از دست داد؟',
   g_q_details: 'جزئیات رالی (اختیاری)', g_details_hint: 'هر کدام را خواستید اضافه کنید، یا فقط «ذخیره» را بزنید.',
-  g_x_setter: 'پاسور چه کسی بود؟ (پاس گل)', g_x_blktouch: 'تاچ بلوک توسط', g_x_digfail: 'چه کسی نتوانست توپ را بگیرد؟',
+  g_x_setter: 'پاسور چه کسی بود؟ (پاس گل)', g_x_setter2: 'پاسور چه کسی بود؟', g_s_set: 'پاس', g_c_setto: 'انتخاب پاسور: پاس به', g_c_passq: 'توپ اول قبل از پاس', g_pq_3: 'عالی (۳)', g_pq_2: 'خوب (۲)', g_pq_1: 'ضعیف (۱)', g_s_setto: 'پاس به {x}', g_x_blktouch: 'تاچ بلوک توسط', g_x_digfail: 'چه کسی نتوانست توپ را بگیرد؟',
   g_x_recfail: 'دریافت را چه کسی از دست داد؟', g_x_blocked: 'اسپک چه کسی بلوک شد؟', g_x_blkassist: 'همراه در بلوک (کمک)', g_x_server: 'سرویس را چه کسی زد؟',
   g_s_setter: 'پاس گل', g_s_blktouch: 'تاچ بلوک', g_s_digfail: 'از دست دادن توپ‌گیری', g_s_recfail: 'از دست دادن دریافت',
   g_s_blocked: 'بلوک‌شده', g_s_blkassist: 'کمک بلوک', g_s_server: 'سرویس‌زن',
@@ -4756,7 +4861,7 @@ Object.assign(I18N.fa, {
   g_tapSpot: 'اختیاری: جایی از زمین را که این اتفاق افتاد لمس کنید.',
   g_blkDrawn: 'مسیر بلوک ثبت شد. منطقه فرود توپ:', g_spotDrawn: 'محل ثبت شد. منطقه:',
   g_c_dir: 'جهت', g_c_zone: 'منطقه هدف', g_c_target: 'پاس به',
-  g_tg_Outside: 'قدرتی', g_tg_Opposite: 'قطر', g_tg_Middle: 'وسط', g_tg_Pipe: 'پایپ (خط عقب)',
+  g_tg_Outside: 'قدرتی', g_tg_Opposite: 'قطر', g_tg_Middle: 'سرعتی', g_tg_Pipe: 'پایپ (خط عقب)',
   g_a_serve: 'سرویس داخل زمین', g_a_rec3: 'دریافت ۳ (عالی)', g_a_rec2: 'دریافت ۲ (خوب)', g_a_rec1: 'دریافت ۱ (ضعیف)',
   g_a_setP: 'پاس عالی', g_a_setG: 'پاس خوب', g_a_dig3: 'دیگ ۳ (عالی)', g_a_dig2: 'دیگ ۲ (خوب)', g_a_dig1: 'دیگ ۱ (نجات توپ)',
   g_a_touch: 'لمس بلوک', g_a_cont: 'ادامه حمله', g_a_def: 'دفاع از حمله',
@@ -4799,10 +4904,10 @@ Object.assign(I18N.fa, {
   ];
   const ERRS = [
     { id: 'serve', key: 'g_e_serve', c: { line: 'serve', chips: 'zone' }, p: { type: 'serve', outcome: 'Service Error' } },
-    { id: 'out', key: 'g_e_out', c: { line: 'attack', chips: 'dir' }, p: { type: 'attack', outcome: 'Out' } },
-    { id: 'net', key: 'g_e_net', c: { line: 'attack', chips: 'dir' }, p: { type: 'attack', outcome: 'Net Error' } },
+    { id: 'out', key: 'g_e_out', c: { line: 'attack', chips: 'dir', set: 'lose' }, p: { type: 'attack', outcome: 'Out' } },
+    { id: 'net', key: 'g_e_net', c: { line: 'attack', chips: 'dir', set: 'lose' }, p: { type: 'attack', outcome: 'Net Error' } },
     { id: 'rec', key: 'g_e_rec', c: { line: 'point' }, p: { type: 'reception', quality: 0, outcome: '0 Error' } },
-    { id: 'set', key: 'g_e_set', c: { line: 'point', chips: 'target' }, p: { type: 'setting', outcome: 'Set Error' } },
+    { id: 'set', key: 'g_e_set', c: { line: 'point', chips: 'target', passQ: true }, p: { type: 'setting', outcome: 'Set Error' } },
     { id: 'blk', key: 'g_e_blk', c: { line: 'block' }, p: { type: 'blocking', outcome: 'Block Error' } },
     { id: 'dig', key: 'g_e_dig', c: { line: 'point' }, p: { type: 'defense', quality: 0, outcome: '0 Dig Error' } },
     { id: 'viol', key: 'g_e_viol', c: {}, p: { type: 'error', outcome: 'Net Violation' } },
@@ -4813,20 +4918,19 @@ Object.assign(I18N.fa, {
     { key: 'g_a_rec3', c: { line: 'point' }, p: { type: 'reception', quality: 3, outcome: '3 Perfect' } },
     { key: 'g_a_rec2', c: { line: 'point' }, p: { type: 'reception', quality: 2, outcome: '2 Good' } },
     { key: 'g_a_rec1', c: { line: 'point' }, p: { type: 'reception', quality: 1, outcome: '1 Poor' } },
-    { key: 'g_a_setP', c: { line: 'point', chips: 'target' }, p: { type: 'setting', outcome: 'Perfect' } },
-    { key: 'g_a_setG', c: { line: 'point', chips: 'target' }, p: { type: 'setting', outcome: 'Good' } },
+    { key: 'g_a_setP', c: { line: 'point', chips: 'target', passQ: true }, p: { type: 'setting', outcome: 'Perfect' } },
+    { key: 'g_a_setG', c: { line: 'point', chips: 'target', passQ: true }, p: { type: 'setting', outcome: 'Good' } },
     { key: 'g_a_dig3', c: { line: 'point' }, p: { type: 'defense', quality: 3, outcome: '3 Perfect Dig' } },
     { key: 'g_a_dig2', c: { line: 'point' }, p: { type: 'defense', quality: 2, outcome: '2 Good Dig' } },
     { key: 'g_a_dig1', c: { line: 'point' }, p: { type: 'defense', quality: 1, outcome: '1 Scramble' } },
     { key: 'g_a_touch', c: { line: 'block' }, p: { type: 'blocking', outcome: 'Block Touch' } },
-    { key: 'g_a_cont', c: { line: 'attack', chips: 'dir' }, p: { type: 'attack', outcome: 'Continuation' } },
-    { key: 'g_a_def', c: { line: 'attack', chips: 'dir' }, p: { type: 'attack', outcome: 'Dig / Defended' } }
+    { key: 'g_a_cont', c: { line: 'attack', chips: 'dir', set: 'self' }, p: { type: 'attack', outcome: 'Continuation' } },
+    { key: 'g_a_def', c: { line: 'attack', chips: 'dir', set: 'self' }, p: { type: 'attack', outcome: 'Dig / Defended' } }
   ];
   // Optional linked players per rally type. side: 'win' = point winner's team, 'lose' = the other team.
   // Each becomes a stat-only event linked to the rally (never scores).
   const EXTRAS = {
     kill: [
-      { id: 'setter', side: 'win', key: 'g_x_setter', s: 'g_s_setter', prefer: ['S'], p: { type: 'setting', outcome: 'Perfect' } },
       { id: 'blktouch', noL: true, side: 'lose', key: 'g_x_blktouch', s: 'g_s_blktouch', prefer: ['MB', 'OPP', 'OH'], p: { type: 'blocking', outcome: 'Block Touch' } },
       { id: 'digfail', side: 'lose', key: 'g_x_digfail', s: 'g_s_digfail', prefer: ['L', 'OH', 'S'], p: { type: 'defense', quality: 0, outcome: '0 Dig Error' } }
     ],
@@ -4842,8 +4946,19 @@ Object.assign(I18N.fa, {
     ]
   };
   const SET_TARGETS = ['Outside', 'Opposite', 'Middle', 'Pipe'];
-  const HOW_CFG = { kill: { line: 'attack', chips: 'dir' }, ace: { line: 'serve', chips: 'zone' }, block: { line: 'block' } };
-  const extrasFor = () => (W.mode === 'action' ? [] : (W.how === 'error' ? EXTRAS['error:' + W.err] : EXTRAS[W.how]) || []);
+  const HOW_CFG = { kill: { line: 'attack', chips: 'dir', set: 'win' }, ace: { line: 'serve', chips: 'zone' }, block: { line: 'block', set: 'lose' } };
+  // Setter's choice (who set + where + first ball) is offered on every attack answer.
+  function setterRow() {
+    const c = cfg();
+    if (!c.set) return null;
+    const kill = W.mode !== 'action' && W.how === 'kill';
+    return { id: 'setter', side: c.set === 'lose' ? 'lose' : 'win', key: kill ? 'g_x_setter' : 'g_x_setter2', s: kill ? 'g_s_setter' : 'g_s_set', prefer: ['S'], p: { type: 'setting', outcome: kill ? 'Perfect' : 'Good' } };
+  }
+  const extrasFor = () => {
+    const base = (W.mode === 'action' ? [] : (W.how === 'error' ? EXTRAS['error:' + W.err] : EXTRAS[W.how])) || [];
+    const sr = setterRow();
+    return sr ? (sr.side === 'lose' && W.how === 'block' ? [...base.slice(0, 1), sr, ...base.slice(1)] : [sr, ...base]) : base;
+  };
   // What the optional detail step offers for the current answer (same data the live panel can record).
   function cfg() {
     if (W.mode === 'action') { const a = ACTS[W.act]; return (a && a.c) || {}; }
@@ -4857,7 +4972,7 @@ Object.assign(I18N.fa, {
   let lastFocus = null;
   let busy = false;
 
-  function newW() { return { mode: 'point', team: null, how: null, err: null, who: undefined, playerId: undefined, stack: ['winner'], label: '', line: null, detail: null, extras: {}, act: undefined }; }
+  function newW() { return { mode: 'point', team: null, how: null, err: null, who: undefined, playerId: undefined, stack: ['winner'], label: '', line: null, detail: null, extras: {}, act: undefined, setTo: null, passQ: null }; }
 
   function whoTeam() {
     if (W.mode === 'action') return W.team;
@@ -4909,6 +5024,8 @@ Object.assign(I18N.fa, {
     }
     if (step === 'detail') {
       const c = cfg();
+      const togBtn = (a, v, txt, on, cls) => `<button type="button" class="g-chip ${cls || ''}${on ? ' active' : ''}" data-a="${a}" data-v="${esc(v)}" aria-pressed="${on}">${txt}</button>`;
+      const passQHtml = () => `<div class="g-chips-lbl">${t('g_c_passq')}</div><div class="g-chips g-passq">${[3, 2, 1].map(q => togBtn('passq', q, t('g_pq_' + q), W.passQ === q, 'g-pq-' + q)).join('')}</div>`;
       const chipBtn = (v, txt, cls) => `<button type="button" class="g-chip ${cls || ''}" data-a="detail" data-v="${esc(v)}">${txt}</button>`;
       const chips = c.chips === 'dir' ? ATTACK_DIRS.filter(d => d.id !== 'Other').map(d => chipBtn(d.id, t(d.key))).join('')
         : c.chips === 'zone' ? [1, 2, 3, 4, 5, 6].map(z => chipBtn(z, 'Z' + fmtN(z), 'g-chip-z')).join('')
@@ -4919,7 +5036,7 @@ Object.assign(I18N.fa, {
           <div class="g-mini-court"><svg class="g-mini-svg" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid meet"></svg></div>
           <div class="g-line-status" hidden><span class="g-line-txt"></span><button type="button" class="g-link g-line-clear">${t('g_clearLine')}</button></div>
         </div>` : '';
-      const chipsHtml = chips ? `<div class="g-chips-lbl">${t(c.chips === 'dir' ? 'g_c_dir' : c.chips === 'zone' ? 'g_c_zone' : 'g_c_target')}</div><div class="g-chips">${chips}</div>` : '';
+      const chipsHtml = (chips ? `<div class="g-chips-lbl">${t(c.chips === 'dir' ? 'g_c_dir' : c.chips === 'zone' ? 'g_c_zone' : 'g_c_target')}</div><div class="g-chips">${chips}</div>` : '') + (c.passQ ? passQHtml() : '');
       const extrasHtml = extrasFor().map(r => {
         const tm = r.side === 'win' ? W.team : other(W.team);
         const rank = (p) => { const a = r.prefer.indexOf(p.position), b = r.prefer.indexOf(p.secondaryPosition || '');
@@ -4927,9 +5044,10 @@ Object.assign(I18N.fa, {
         const list = (state.rosters[tm] || []).filter(p => p.id !== W.playerId && !(r.noL && p.position === 'L'))
           .slice().sort((a, b) => rank(a) - rank(b) || a.number - b.number);
         const sel = W.extras[r.id];
-        return `<div class="g-extra"><div class="g-extra-lbl"><span>${t(r.key)}</span><span class="g-teamtag sm ${tm}" dir="auto">${esc(getTeamName(tm))}</span></div>
+        const setBits = r.id === 'setter' ? `<div class="g-chips-lbl">${t('g_c_setto')}</div><div class="g-chips g-setto">${SET_TARGETS.map(tg => togBtn('setto', tg, t('g_tg_' + tg), W.setTo === tg, 'g-st-' + tg)).join('')}</div>${passQHtml()}` : '';
+        return `<div class="g-extra${r.id === 'setter' ? ' g-extra-set' : ''}"><div class="g-extra-lbl"><span>${t(r.key)}</span><span class="g-teamtag sm ${tm}" dir="auto">${esc(getTeamName(tm))}</span></div>
           <div class="g-pchips">${list.map(p => `<button type="button" class="g-pchip ${tm}${sel === p.id ? ' active' : ''}" data-a="xp" data-v="${r.id}|${p.id}" aria-pressed="${sel === p.id}">
-            <span class="g-pnum">${esc(p.number)}</span><span class="g-pnm" dir="auto">${esc(p.name)}</span>${p.position === 'L' ? '<span class="g-ptag">L</span>' : ''}</button>`).join('')}</div></div>`;
+            <span class="g-pnum">${esc(p.number)}</span><span class="g-pnm" dir="auto">${esc(p.name)}</span>${p.position === 'L' ? '<span class="g-ptag">L</span>' : ''}</button>`).join('')}</div>${setBits}</div>`;
       }).join('');
       const actLbl = W.mode === 'action' && ACTS[W.act] ? `<div class="g-teamtag ${W.team}">${esc(t(ACTS[W.act].key))}</div>` : '';
       return `${actLbl}<h2 class="g-title">${title}</h2>${!c.line ? `<p class="g-sub">${t('g_details_hint')}</p>` : ''}
@@ -5045,7 +5163,7 @@ Object.assign(I18N.fa, {
     if (W.stack.length <= 1) return closeWizard();
     const left = W.stack.pop();
     if (left === 'who') { W.playerId = undefined; }
-    if (left === 'detail') { W.line = null; W.detail = null; W.extras = {}; if (W.mode === 'action') W.act = undefined; }
+    if (left === 'detail') { W.line = null; W.detail = null; W.extras = {}; W.setTo = null; W.passQ = null; if (W.mode === 'action') W.act = undefined; }
     renderStep('back');
   }
 
@@ -5071,6 +5189,14 @@ Object.assign(I18N.fa, {
     if (a === 'detail') {  // direction / zone chip: toggle (Save records it)
       W.detail = W.detail === v ? null : v;
       return syncDetailChips();
+    }
+    if (a === 'setto' || a === 'passq') {  // setter's choice / first ball: toggle
+      const key = a === 'setto' ? 'setTo' : 'passQ';
+      const val = a === 'passq' ? Number(v) : v;
+      W[key] = W[key] === val ? null : val;
+      const pane = document.querySelector('#gWizard .g-pane:not([data-leaving])');
+      if (pane) pane.querySelectorAll(`.g-chip[data-a="${a}"]`).forEach(b => { const on = String(W[key]) === b.dataset.v; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); });
+      return;
     }
     if (a === 'xp') {      // optional linked player: toggle
       const [role, pid] = v.split('|');
@@ -5211,6 +5337,7 @@ Object.assign(I18N.fa, {
       const v = d ? 'Z' + Number(d) : (ln && ln.end && (p.outcome !== 'Service Error' || inCourt(ln.end)) ? zoneOf(ln.end) : null);
       if (v) p.targetZone = v;
     } else if (c.chips === 'target' && d) p.target = d;
+    if (c.passQ && W.passQ) p.passQ = W.passQ;
     if (ln) { p.start = ln.start; if (ln.end) p.end = ln.end; }
     return { payload: Object.assign(base, p), label };
   }
@@ -5222,8 +5349,16 @@ Object.assign(I18N.fa, {
       const ex = Object.assign({ playerId: W.extras[r.id] }, r.p);
       // reception error: the server's serve landed where the reception was missed
       if (r.id === 'server' && W.line) ex.targetZone = zoneOf(W.line.end || W.line.start);
+      if (r.id === 'setter') { if (W.setTo) ex.target = W.setTo; if (W.passQ) ex.passQ = W.passQ; }
       return { ex, s: t(r.s), pid: W.extras[r.id] };
     });
+    const sr = setterRow();
+    if (sr && !W.extras.setter && (W.setTo || W.passQ)) {
+      const ex = Object.assign({ team: sr.side === 'lose' ? other(W.team) : W.team, playerId: null }, sr.p);
+      if (W.setTo) ex.target = W.setTo; if (W.passQ) ex.passQ = W.passQ;
+      extras.unshift({ ex, s: t(sr.s), pid: null });
+    }
+    const setTxt = sr && W.setTo ? f('g_s_setto', { x: t('g_tg_' + W.setTo) }) : '';
     busy = true;
     closeWizard();
     const delay = reduceMotion() ? 0 : 230;
@@ -5231,7 +5366,7 @@ Object.assign(I18N.fa, {
       busy = false;
       const res = recordRally(payload, extras.map(x => x.ex), { silent: true });
       if (!res) return;
-      const extraTxt = extras.map(x => { const p = getPlayer(x.pid); return p ? `#${p.number} ${p.name} (${x.s})` : ''; }).filter(Boolean).join(', ');
+      const extraTxt = extras.map(x => { const p = x.pid ? getPlayer(x.pid) : null; return p ? `#${p.number} ${p.name} (${x.s})` : ''; }).concat(setTxt ? [setTxt] : []).filter(Boolean).join(', ');
       showSnack(res.ev, label + (extraTxt ? ' + ' + extraTxt : ''));
     }, delay);
   }
@@ -5772,6 +5907,7 @@ function insBuildTips(A) {
       if (p) tips.push({ w: 45 + c, text: insFmt('tipZone', { num: p.number, name: p.name, k: c, z }) });
     }
   });
+  if (typeof spTips === 'function') spTips(A).forEach(x => tips.push(x));
   tips.sort((a, b) => b.w - a.w);
   return A.rallies >= 8 ? tips.slice(0, 6) : [];
 }
@@ -6070,6 +6206,7 @@ function renderInsights() {
       ${insSources(A)}
       ${insRecKill(A)}
       ${insAttack(A)}
+      ${typeof spInsights === 'function' ? spInsights(A) : ''}
       ${insRanking(A)}
     </div>`;
   INS.anim = false;
@@ -6099,6 +6236,422 @@ VP.afterRender.push(function insReportBlock() {
     ${tips.length ? `<ul>${tips.map(x => `<li>${escapeHtml(x.text)}</li>`).join('')}</ul>` : ''}`;
   host.appendChild(div);
 });
+
+</script>
+<script>
+/* ===== setter.js ===== */
+/* ============================================================================
+   SETTER READ (setter.js): where each setter sends the ball (OH / OPP / MB / Pipe),
+   in which situations, and a live prediction of the next set + likely attacker.
+   ============================================================================ */
+Object.assign(I18N.en, {
+  sp_Outside: 'Outside', sp_Opposite: 'Opposite', sp_Middle: 'Middle', sp_Pipe: 'Pipe',
+  spS_Outside: 'OH', spS_Opposite: 'OPP', spS_Middle: 'MB', spS_Pipe: 'PIPE',
+  spTitle: 'Setter patterns', spPredTitle: 'Setter prediction', spLiveTitle: 'Setter read',
+  spHint: 'Where the set goes: from the set target, or from the attacker’s position and attack spot.',
+  spSets: '{n} sets', spNone: 'Log attacks (or sets with a target) to see where each setter goes.',
+  spOverall: 'Overall', spByBall: 'By first ball', spPerSetter: 'By setter', spGoTo: 'Go-to attacker',
+  spQ3: 'Perfect pass (3)', spQ2: 'Good pass (2)', spQ1: 'Poor pass (1)', spTrans: 'Transition', spSideOut: 'Side-out', spClutch: 'Clutch (20+)',
+  spKillRate: 'kill {p}', spOf: '{k}/{n}', spTeamSetter: 'Team (setter not logged)',
+  spNext: 'Next set', spLikely: 'Likely attacker', spCtxAfter: 'After: {c}', spCtxNone: 'Before the first touch',
+  spAuto: 'Auto', spPass: 'Pass', spHit: 'Model hit rate {p} ({n} sets) · always-most-common {b}',
+  spHitShort: 'hit rate {p}', spNeed: 'Needs {n} more sets for {a} to predict.',
+  spIfPass: 'If the pass is…', spSetterIs: 'Setter: {s}',
+  tipSetQ3: '{a} setter goes {cat} {p}% of the time after a perfect pass ({n} sets): your block can lean there.',
+  tipSetQ1: 'On a poor pass {a} goes {cat} {p}% of the time ({n} sets): expect a high ball there and set the block early.',
+  tipSetUnder: '{a} kill {k}% through the {cat} but set it only {p}% of the time: use that option more.',
+  tipSetPred: 'The setter model reads {a} right {p}% of the time ({n} sets): trust it for blocking calls.'
+});
+Object.assign(I18N.fa, {
+  sp_Outside: 'قدرتی', sp_Opposite: 'قطر', sp_Middle: 'سرعتی', sp_Pipe: 'پایپ',
+  spS_Outside: 'قدرتی', spS_Opposite: 'قطر', spS_Middle: 'سرعتی', spS_Pipe: 'پایپ',
+  spTitle: 'الگوی پاسور', spPredTitle: 'پیش‌بینی پاس', spLiveTitle: 'خوانش پاسور',
+  spHint: 'مقصد پاس: از مقصد ثبت‌شده‌ی پاس، یا از پست مهاجم و محل حمله.',
+  spSets: '{n} پاس', spNone: 'حمله‌ها (یا پاس با مقصد) را ثبت کنید تا ببینید هر پاسور توپ را به کجا می‌دهد.',
+  spOverall: 'کلی', spByBall: 'بر اساس توپ اول', spPerSetter: 'بر اساس پاسور', spGoTo: 'مهاجم اصلی',
+  spQ3: 'دریافت عالی (۳)', spQ2: 'دریافت خوب (۲)', spQ1: 'دریافت ضعیف (۱)', spTrans: 'ضدحمله', spSideOut: 'ساید‌اوت', spClutch: 'حساس (۲۰+)',
+  spKillRate: 'امتیاز {p}', spOf: '{k}/{n}', spTeamSetter: 'تیم (پاسور ثبت نشده)',
+  spNext: 'پاس بعدی', spLikely: 'مهاجم احتمالی', spCtxAfter: 'پس از: {c}', spCtxNone: 'پیش از اولین تماس',
+  spAuto: 'خودکار', spPass: 'دریافت', spHit: 'دقت مدل {p} ({n} پاس) · همیشه رایج‌ترین {b}',
+  spHitShort: 'دقت {p}', spNeed: 'برای پیش‌بینی {a}، {n} پاس دیگر لازم است.',
+  spIfPass: 'اگر دریافت…', spSetterIs: 'پاسور: {s}',
+  tipSetQ3: 'پاسور {a} پس از دریافت عالی در {p}٪ مواقع به {cat} پاس می‌دهد ({n} پاس): بلوک را به آن سمت متمایل کنید.',
+  tipSetQ1: 'با دریافت ضعیف، {a} در {p}٪ مواقع به {cat} پاس می‌دهد ({n} پاس): منتظر توپ بلند باشید و بلوک را زود ببندید.',
+  tipSetUnder: '{a} از {cat} {k}٪ امتیاز می‌گیرد اما فقط {p}٪ پاس‌ها به آن‌جا می‌رود: بیشتر از این گزینه استفاده کنید.',
+  tipSetPred: 'مدل پاسور، {a} را در {p}٪ موارد درست می‌خواند ({n} پاس): برای بلوک به آن اعتماد کنید.'
+});
+
+const SP_CATS = ['Outside', 'Opposite', 'Middle', 'Pipe'];
+const SP_MIN = 4;                       // samples a team needs before we predict
+const SP = { team: null, q: null };     // live widget: pinned team / what-if pass quality (null = auto)
+
+function spFmt(key, vars) {
+  let s = t(key);
+  Object.keys(vars || {}).forEach(k => { s = s.split('{' + k + '}').join(vars[k]); });
+  return s;
+}
+const spN = (n) => (typeof insNum === 'function' ? insNum(n) : String(n));
+const spPct = (v) => spN(Math.round(v * 100)) + '%';
+
+/* Zone from raw coords (t1 always on the left in raw coordinates). */
+function spZone(pt) {
+  const left = pt.x < 500;
+  const front = left ? pt.x >= 363 : pt.x <= 637;
+  const row = pt.y < 210 ? 0 : (pt.y < 350 ? 1 : 2);
+  const z = (front ? (left ? ['4', '3', '2'] : ['2', '3', '4']) : (left ? ['5', '6', '1'] : ['1', '6', '5']))[row];
+  return { front, z };
+}
+
+/* Set category: explicit set target > attacker position > attack start zone. */
+function spCatOf(setEv, atk) {
+  if (setEv && SP_CATS.includes(setEv.target)) return setEv.target;
+  if (!atk) return null;
+  const p = atk.playerId ? getPlayer(atk.playerId) : null;
+  const zn = atk.start ? spZone(atk.start) : null;
+  if (p) {
+    if (p.position === 'OH') return zn && !zn.front ? 'Pipe' : 'Outside';
+    if (p.position === 'OPP') return 'Opposite';
+    if (p.position === 'MB') return 'Middle';
+  }
+  if (zn) return { 4: 'Outside', 3: 'Middle', 2: 'Opposite', 6: 'Pipe', 1: 'Opposite', 5: 'Outside' }[zn.z];
+  return null;
+}
+
+/* One sample per set (setting event and/or the attack it fed). */
+function spSamples() {
+  const E = state.events;
+  const used = new Set();
+  const raw = [];
+  const score = {};
+  const scoreAt = [];
+  E.forEach((e, i) => {
+    const s = e.set;
+    if (!score[s]) score[s] = { t1: 0, t2: 0 };
+    scoreAt[i] = { t1: score[s].t1, t2: score[s].t2 };
+    if (e.pointWinner) score[s][e.pointWinner]++;
+  });
+  const context = (i, team, groupId) => {
+    // First ball before this set: reception (side-out) or dig (transition).
+    for (let j = i - 1; j >= 0; j--) {
+      const x = E[j];
+      if (x.set !== E[i].set) break;
+      if (groupId && x.rallyId === groupId) continue;
+      if (x.pointWinner) break;
+      if (x.team === team && x.type === 'attack') return { phase: 'tr', q: null };
+      if (x.team === team && x.type === 'reception') return { phase: 'so', q: [1, 2, 3].includes(x.quality) ? x.quality : null };
+      if (x.team === team && x.type === 'defense') return { phase: 'tr', q: [1, 2, 3].includes(x.quality) ? x.quality : null };
+    }
+    const srv = E[i].servingTeam;
+    return { phase: srv === team ? 'tr' : (srv ? 'so' : null), q: null };
+  };
+  const push = (i, team, setEv, atk) => {
+    const cat = spCatOf(setEv, atk);
+    if (!cat) return;
+    const ctx = context(i, team, (atk && atk.rallyId) || (setEv && setEv.rallyId));
+    if (setEv && [1, 2, 3].includes(setEv.passQ)) { ctx.q = setEv.passQ; if (!ctx.phase) ctx.phase = 'so'; }
+    const sc = scoreAt[i];
+    const th = E[i].set === 5 ? 12 : 20;
+    raw.push({
+      i, team, set: E[i].set, cat,
+      setter: setEv && setEv.playerId ? setEv.playerId : null,
+      attacker: atk && atk.playerId ? atk.playerId : null,
+      outcome: atk ? atk.outcome : (setEv ? setEv.outcome : null),
+      kill: !!(atk && atk.outcome === 'Kill'),
+      q: ctx.q, phase: ctx.phase,
+      clutch: sc.t1 >= th && sc.t2 >= th
+    });
+  };
+  E.forEach((ev, i) => {
+    if (ev.type !== 'attack' || !ev.team) return;
+    let st = null;
+    if (ev.rallyId) st = E.find(x => x.rallyId === ev.rallyId && x.type === 'setting' && x.team === ev.team && !used.has(x.id)) || null;
+    if (!st) {
+      for (let j = i - 1; j >= 0; j--) {
+        const x = E[j];
+        if (x.set !== ev.set || x.pointWinner) break;
+        if (x.type === 'attack' && x.team === ev.team) break;
+        if (x.type === 'setting' && x.team === ev.team && !x.rallyId && !used.has(x.id)) { st = x; break; }
+      }
+    }
+    if (st) used.add(st.id);
+    push(st ? Math.min(i, E.indexOf(st)) : i, ev.team, st, ev);
+  });
+  // Sets logged with a target but no attack (e.g. set errors, attack not logged)
+  E.forEach((ev, i) => {
+    if (ev.type === 'setting' && ev.team && !used.has(ev.id) && SP_CATS.includes(ev.target)) push(i, ev.team, ev, null);
+  });
+  raw.sort((a, b) => a.i - b.i);
+  const last = {};
+  raw.forEach(s => {
+    const k = s.team + '|' + s.set;
+    s.prev = last[k] || null;
+    last[k] = s.cat;
+  });
+  return raw;
+}
+
+/* ------------------------------------------------------------------ model */
+function spCount(list, w) {
+  const c = { n: 0 };
+  SP_CATS.forEach(k => { c[k] = 0; });
+  list.forEach(s => { const x = w ? w(s) : 1; c[s.cat] += x; c.n += x; });
+  return c;
+}
+function spDistOf(c, prior, a) {
+  const d = {};
+  SP_CATS.forEach(k => { d[k] = (c[k] + a * (prior ? prior[k] : 0.25)) / (c.n + a); });
+  return d;
+}
+/* Back-off mixture: team prior blended with conditionals (setter, pass, phase, clutch, previous set).
+   Each conditional's weight grows with its sample size, so thin evidence barely moves the prediction. */
+function spPredict(all, team, ctx) {
+  const S = all.filter(s => s.team === team);
+  if (S.length < SP_MIN) return null;
+  const cur = ctx.set || state.currentSet;
+  const w = (s) => (s.set === cur ? 2 : 1);
+  const prior = spDistOf(spCount(S, w), null, 2);
+  const parts = [{ w: 1, d: prior }];
+  const add = (fn, strength) => {
+    const sub = S.filter(fn);
+    if (!sub.length) return;
+    const c = spCount(sub, w);
+    parts.push({ w: strength * c.n / (c.n + 3), d: spDistOf(c, prior, 1.5) });
+  };
+  if (ctx.setter) add(s => s.setter === ctx.setter, 1.2);
+  if (ctx.q) add(s => s.q === ctx.q, 1.6);
+  if (ctx.phase) add(s => s.phase === ctx.phase, 0.8);
+  if (ctx.clutch) add(s => s.clutch, 1);
+  if (ctx.prev) add(s => s.prev === ctx.prev, 0.6);
+  if (ctx.setter && ctx.q) add(s => s.setter === ctx.setter && s.q === ctx.q, 1.4);
+  const tot = parts.reduce((a, p) => a + p.w, 0);
+  const dist = {};
+  SP_CATS.forEach(k => { dist[k] = parts.reduce((a, p) => a + p.w * p.d[k], 0) / tot; });
+  const ranked = SP_CATS.map(k => ({ cat: k, p: dist[k] })).sort((a, b) => b.p - a.p);
+  // Likely attacker = sum over categories of P(cat) * P(attacker | cat), recent sets weigh more
+  const att = {};
+  SP_CATS.forEach(k => {
+    const withAtt = S.filter(s => s.cat === k && s.attacker);
+    const n = withAtt.reduce((a, s) => a + w(s), 0);
+    if (!n) return;
+    withAtt.forEach(s => { att[s.attacker] = (att[s.attacker] || 0) + dist[k] * w(s) / n; });
+  });
+  const attackers = Object.keys(att).map(id => ({ id, p: att[id] })).sort((a, b) => b.p - a.p).slice(0, 3);
+  return { ranked, attackers, n: S.length };
+}
+/* Honest accuracy: predict each set using only the sets before it. */
+function spBacktest(all, team) {
+  const S = all.filter(s => s.team === team);
+  let hit = 0, base = 0, n = 0;
+  for (let k = SP_MIN; k < S.length; k++) {
+    const hist = S.slice(0, k), s = S[k];
+    const pr = spPredict(hist, team, { setter: s.setter, q: s.q, phase: s.phase, clutch: s.clutch, prev: s.prev, set: s.set });
+    if (!pr) continue;
+    n++;
+    if (pr.ranked[0].cat === s.cat) hit++;
+    const c = spCount(hist);
+    if (SP_CATS.slice().sort((a, b) => c[b] - c[a])[0] === s.cat) base++;
+  }
+  return { n, hit, base };
+}
+function spCurrentSetter(all, team) {
+  const mine = all.filter(s => s.team === team && s.setter);
+  const inSet = mine.filter(s => s.set === state.currentSet);
+  const pick = (inSet.length ? inSet : mine).slice(-1)[0];
+  return pick ? pick.setter : null;
+}
+/* Live context: what just happened in the current rally? */
+function spLiveContext() {
+  const E = state.events;
+  for (let j = E.length - 1; j >= 0; j--) {
+    const x = E[j];
+    if (x.set !== state.currentSet || x.pointWinner) break;
+    if ((x.type === 'reception' || x.type === 'defense') && [1, 2, 3].includes(x.quality)) {
+      return { team: x.team, q: x.quality, phase: x.type === 'reception' ? 'so' : 'tr' };
+    }
+    if (x.type === 'attack' || x.type === 'setting') break;
+  }
+  const srv = state.servingTeam;
+  return { team: srv ? otherTeam(srv) : 't1', q: null, phase: 'so' };
+}
+
+/* ----------------------------------------------------------------- render */
+function spCatLbl(k, short) { return t((short ? 'spS_' : 'sp_') + k); }
+function spPlayerLbl(id) {
+  const p = getPlayer(id);
+  return p ? '#' + escapeHtml(String(p.number)) + ' ' + escapeHtml(p.name) : '—';
+}
+function spStack(c) {
+  if (!c.n) return '<span class="sp-stack empty"></span>';
+  return `<span class="sp-stack">${SP_CATS.filter(k => c[k] > 0).map(k => `<i class="sp-c-${k}" style="flex:${c[k]}" title="${escapeHtml(spCatLbl(k))} ${Math.round(c[k] / c.n * 100)}%"></i>`).join('')}</span>`;
+}
+function spBars(ranked, cls) {
+  return `<div class="sp-bars ${cls || ''}">${ranked.map((r, i) => `<div class="sp-barrow${i === 0 ? ' top' : ''}">
+    <span class="sp-lbl"><i class="sp-sw sp-c-${r.cat}"></i>${escapeHtml(spCatLbl(r.cat))}</span>
+    <span class="sp-track"><i class="sp-c-${r.cat}" style="width:${(r.p * 100).toFixed(1)}%"></i></span>
+    <b>${spPct(r.p)}</b></div>`).join('')}</div>`;
+}
+function spHitLine(bt) {
+  if (!bt.n) return '';
+  return `<div class="ins-muted sm sp-hit">${spFmt('spHit', { p: spPct(bt.hit / bt.n), n: spN(bt.n), b: spPct(bt.base / bt.n) })}</div>`;
+}
+
+/* Insights: patterns card */
+function spPatternsCard(setF) {
+  const all = spSamples().filter(s => setF === 'all' || String(s.set) === String(setF));
+  const cols = ['t1', 't2'].map(tm => {
+    const S = all.filter(s => s.team === tm);
+    let body;
+    if (!S.length) body = `<div class="ins-empty">${t('spNone')}</div>`;
+    else {
+      const c = spCount(S);
+      const legend = SP_CATS.filter(k => c[k] > 0).map(k => {
+        const sub = S.filter(s => s.cat === k && s.attacker);
+        const kr = sub.length ? spFmt('spKillRate', { p: spPct(sub.filter(s => s.kill).length / sub.length) }) : '';
+        return `<span class="sp-lg"><i class="sp-sw sp-c-${k}"></i>${escapeHtml(spCatLbl(k))} <b>${spPct(c[k] / c.n)}</b>${kr ? ` <em>${kr}</em>` : ''}</span>`;
+      }).join('');
+      const row = (label, list) => {
+        if (!list.length) return '';
+        const cc = spCount(list);
+        const top = SP_CATS.slice().sort((a, b) => cc[b] - cc[a])[0];
+        return `<div class="sp-row"><span class="sp-rl">${label}</span>${spStack(cc)}<span class="sp-rv">${escapeHtml(spCatLbl(top, true))} ${spPct(cc[top] / cc.n)} <em>· ${spN(cc.n)}</em></span></div>`;
+      };
+      const byBall = [
+        row(t('spQ3'), S.filter(s => s.q === 3)), row(t('spQ2'), S.filter(s => s.q === 2)), row(t('spQ1'), S.filter(s => s.q === 1)),
+        row(t('spSideOut'), S.filter(s => s.phase === 'so')), row(t('spTrans'), S.filter(s => s.phase === 'tr')), row(t('spClutch'), S.filter(s => s.clutch))
+      ].join('');
+      const setters = {};
+      S.forEach(s => { const k = s.setter || '_'; (setters[k] = setters[k] || []).push(s); });
+      const keys = Object.keys(setters).sort((a, b) => setters[b].length - setters[a].length);
+      const perSetter = keys.length > 1 || keys[0] !== '_'
+        ? keys.map(k => row(k === '_' ? escapeHtml(t('spTeamSetter')) : spPlayerLbl(k), setters[k])).join('') : '';
+      const goTo = SP_CATS.map(k => {
+        const sub = S.filter(s => s.cat === k && s.attacker);
+        if (!sub.length) return '';
+        const by = {};
+        sub.forEach(s => { by[s.attacker] = by[s.attacker] || { n: 0, k: 0 }; by[s.attacker].n++; if (s.kill) by[s.attacker].k++; });
+        const id = Object.keys(by).sort((a, b) => by[b].n - by[a].n)[0];
+        return `<div class="sp-goto"><span class="sp-lbl"><i class="sp-sw sp-c-${k}"></i>${escapeHtml(spCatLbl(k, true))}</span><span>${spPlayerLbl(id)}</span><em>${spFmt('spOf', { k: spN(by[id].n), n: spN(sub.length) })} · ${spFmt('spKillRate', { p: spPct(by[id].k / by[id].n) })}</em></div>`;
+      }).join('');
+      body = `<div class="sp-sub">${t('spOverall')} · ${spFmt('spSets', { n: spN(S.length) })}</div>${spStack(c)}<div class="sp-legrow">${legend}</div>
+        ${byBall ? `<div class="sp-sub">${t('spByBall')}</div>${byBall}` : ''}
+        ${perSetter ? `<div class="sp-sub">${t('spPerSetter')}</div>${perSetter}` : ''}
+        ${goTo ? `<div class="sp-sub">${t('spGoTo')}</div>${goTo}` : ''}`;
+    }
+    return `<div class="sp-col"><div class="ins-kpi-team">${insTeamDot(tm)}${escapeHtml(getTeamName(tm))}</div>${body}</div>`;
+  }).join('');
+  return insCard('ins-wide sp-card', t('spTitle'), `<div class="ins-muted sm">${t('spHint')}</div><div class="sp-wrap">${cols}</div>`);
+}
+
+/* Insights: prediction card (always uses the whole match) */
+function spPredictCard() {
+  const all = spSamples();
+  const live = spLiveContext();
+  const cols = ['t1', 't2'].map(tm => {
+    const S = all.filter(s => s.team === tm);
+    const setter = spCurrentSetter(all, tm);
+    const prev = (S.filter(s => s.set === state.currentSet).slice(-1)[0] || {}).cat || null;
+    const base = { setter, prev, phase: live.team === tm ? live.phase : null };
+    const pr = spPredict(all, tm, Object.assign({}, base, { q: live.team === tm ? live.q : null }));
+    let body;
+    if (!pr) body = `<div class="ins-empty">${spFmt('spNeed', { n: spN(SP_MIN - S.length), a: escapeHtml(getTeamName(tm)) })}</div>`;
+    else {
+      const scen = [3, 2, 1].map(q => {
+        const p = spPredict(all, tm, Object.assign({}, base, { q, phase: 'so' }));
+        const top = p.ranked[0];
+        return `<div class="sp-row"><span class="sp-rl">${t('spQ' + q)}</span><span class="sp-rv strong"><i class="sp-sw sp-c-${top.cat}"></i>${escapeHtml(spCatLbl(top.cat))} ${spPct(top.p)}</span></div>`;
+      }).join('');
+      const att = pr.attackers.map(a => `<span class="sp-att">${spPlayerLbl(a.id)} <b>${spPct(a.p)}</b></span>`).join('');
+      body = `${setter ? `<div class="ins-muted sm">${spFmt('spSetterIs', { s: spPlayerLbl(setter) })}</div>` : ''}
+        <div class="sp-sub">${t('spNext')}</div>${spBars(pr.ranked)}
+        ${att ? `<div class="sp-sub">${t('spLikely')}</div><div class="sp-atts">${att}</div>` : ''}
+        <div class="sp-sub">${t('spIfPass')}</div>${scen}${spHitLine(spBacktest(all, tm))}`;
+    }
+    return `<div class="sp-col"><div class="ins-kpi-team">${insTeamDot(tm)}${escapeHtml(getTeamName(tm))}</div>${body}</div>`;
+  }).join('');
+  return insCard('ins-wide sp-card', '&#127919; ' + t('spPredTitle'), `<div class="sp-wrap">${cols}</div>`);
+}
+function spInsights(A) { return spPatternsCard(A.setF) + spPredictCard(); }
+
+/* Coaching tips from setter data */
+function spTips(A) {
+  const tips = [];
+  const all = spSamples().filter(s => A.setF === 'all' || String(s.set) === String(A.setF));
+  ['t1', 't2'].forEach(tm => {
+    const S = all.filter(s => s.team === tm);
+    const nm = getTeamName(tm);
+    [[3, 'tipSetQ3', 0.5], [1, 'tipSetQ1', 0.55]].forEach(([q, key, th]) => {
+      const sub = S.filter(s => s.q === q);
+      if (sub.length < 5) return;
+      const c = spCount(sub);
+      const top = SP_CATS.slice().sort((a, b) => c[b] - c[a])[0];
+      if (c[top] / c.n >= th) tips.push({ w: 62 + (c[top] / c.n) * 20, text: spFmt(key, { a: nm, cat: spCatLbl(top), p: Math.round(c[top] / c.n * 100), n: c.n }) });
+    });
+    const withAtt = S.filter(s => s.attacker);
+    if (withAtt.length >= 12) {
+      const avg = withAtt.filter(s => s.kill).length / withAtt.length;
+      SP_CATS.forEach(k => {
+        const sub = withAtt.filter(s => s.cat === k);
+        if (sub.length < 4) return;
+        const kr = sub.filter(s => s.kill).length / sub.length, share = sub.length / withAtt.length;
+        if (kr >= avg + 0.2 && share <= 0.25) tips.push({ w: 64, text: spFmt('tipSetUnder', { a: nm, cat: spCatLbl(k), k: Math.round(kr * 100), p: Math.round(share * 100) }) });
+      });
+    }
+    const bt = spBacktest(spSamples(), tm);
+    if (bt.n >= 10 && bt.hit / bt.n >= 0.55) tips.push({ w: 50, text: spFmt('tipSetPred', { a: nm, p: Math.round(bt.hit / bt.n * 100), n: bt.n }) });
+  });
+  return tips;
+}
+
+/* ------------------------------------------------------------ live widget */
+function spRenderLive() {
+  const host = document.getElementById('spLive');
+  if (!host) return;
+  const all = spSamples();
+  const live = spLiveContext();
+  const tm = SP.team || live.team;
+  const ctxQ = SP.q !== null ? SP.q : (live.team === tm ? live.q : null);
+  const S = all.filter(s => s.team === tm);
+  const setter = spCurrentSetter(all, tm);
+  const prev = (S.filter(s => s.set === state.currentSet).slice(-1)[0] || {}).cat || null;
+  const sc = state.sets[state.currentSet] || { t1: 0, t2: 0 };
+  const th = state.currentSet === 5 ? 12 : 20;
+  const pr = spPredict(all, tm, { setter, prev, q: ctxQ, phase: SP.q !== null ? 'so' : (live.team === tm ? live.phase : null), clutch: sc.t1 >= th && sc.t2 >= th });
+  const teamBtn = (x) => `<button class="sp-tb ${x}${tm === x ? ' on' : ''}" onclick="spPickTeam('${x}')">${escapeHtml(getTeamName(x))}</button>`;
+  const qBtn = (q, lbl) => `<button class="sp-qb${(SP.q === q) ? ' on' : ''}" onclick="spPickQ(${q === null ? 'null' : q})">${lbl}</button>`;
+  const ctxTxt = ctxQ ? spFmt('spCtxAfter', { c: t('spQ' + ctxQ) }) : t('spCtxNone');
+  let body;
+  if (!pr) body = `<div class="sp-empty">${spFmt('spNeed', { n: spN(SP_MIN - S.length), a: escapeHtml(getTeamName(tm)) })}</div>`;
+  else {
+    const bt = spBacktest(all, tm);
+    const att = pr.attackers[0];
+    body = `${spBars(pr.ranked, 'compact')}
+      <div class="sp-foot">${att ? `<span>${t('spLikely')}: <b>${spPlayerLbl(att.id)}</b> ${spPct(att.p)}</span>` : '<span></span>'}
+      ${bt.n ? `<em>${spFmt('spHitShort', { p: spPct(bt.hit / bt.n) })}</em>` : ''}</div>`;
+  }
+  host.innerHTML = `<div class="panel-header sp-head"><span class="panel-title">&#127919; ${t('spLiveTitle')}</span><span class="sp-teams">${teamBtn('t1')}${teamBtn('t2')}</span></div>
+    <div class="sp-ctx"><span>${ctxTxt}</span><span class="sp-qs"><small>${t('spPass')}</small>${qBtn(null, t('spAuto'))}${qBtn(3, '3')}${qBtn(2, '2')}${qBtn(1, '1')}</span></div>
+    ${body}`;
+}
+window.spPickTeam = function (x) { SP.team = SP.team === x ? null : x; spRenderLive(); };
+window.spPickQ = function (q) { SP.q = q; spRenderLive(); };
+
+function spLiveHook() {
+  if ((state.ui.activeView || 'live') !== 'live') return;
+  let host = document.getElementById('spLive');
+  if (!host) {
+    const anchor = document.querySelector('#view-live .lg-timeline');
+    if (!anchor) return;
+    host = document.createElement('div');
+    host.id = 'spLive';
+    host.className = 'panel lg-setter sp-live';
+    anchor.parentNode.insertBefore(host, anchor);
+  }
+  spRenderLive();
+}
+VP.afterRender.push(spLiveHook);
+VP.onViewChange.push((v) => { if (v === 'live') spLiveHook(); });
+// A new rally resets the what-if pass quality
+VP.onEvent.push(function (ev) { if (ev && ev.pointWinner) SP.q = null; });
 
 </script>
 <script>
